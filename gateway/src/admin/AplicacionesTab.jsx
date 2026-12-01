@@ -9,6 +9,7 @@ import { AgregarVarios, PasarAEquipo, QuitarDirectos } from './AccionesLote.jsx'
 import { FILTROS_PERSONA } from './filtrosPersona.js';
 import { useAbrirPersona, useDatos } from './datos.jsx';
 import { Avatar, IconoApp, IconoEquipo, MiniEquipo, colorApp } from './colores.jsx';
+import SelectorEquipo from './SelectorEquipo.jsx';
 import { APPS } from '../apps.js';
 import s from './Admin.module.css';
 
@@ -120,12 +121,7 @@ function FichaApp({ app, onCerrar }) {
         )}
         {sinAcceso.length > 0 && (
           <div className={s.agregar}>
-            <select value={equipoNuevo} onChange={(e) => setEquipoNuevo(e.target.value)} aria-label="Equipo al que dar acceso">
-              <option value="">Dar acceso a un equipo…</option>
-              {sinAcceso.map((e) => (
-                <option key={e.id} value={e.id}>{e.nombre}</option>
-              ))}
-            </select>
+            <SelectorEquipo equipos={sinAcceso} valor={equipoNuevo} onCambiar={setEquipoNuevo} vacio="Dar acceso a un equipo…" etiqueta="Equipo al que dar acceso" />
             <Button
               variante="secundario"
               icono={Plus}

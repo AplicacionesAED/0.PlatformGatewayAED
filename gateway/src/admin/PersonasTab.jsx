@@ -9,6 +9,7 @@ import { ModalTemporal, UltimaActividad } from './FichaPersona.jsx';
 import { Avatar, MiniApp, MiniEquipo } from './colores.jsx';
 import { Cifra, Resumen } from './Resumen.jsx';
 import SelectorApp from './SelectorApp.jsx';
+import SelectorEquipo from './SelectorEquipo.jsx';
 import { enLinea, formatoFecha, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
 
@@ -197,12 +198,7 @@ function ModalLote({ tipo, personas, onCerrar, onHecho }) {
       {tipo === 'equipo' && (
         <Campo etiqueta="Equipo">
           {(id, aria) => (
-            <select id={id} {...aria} value={destino} onChange={(e) => setDestino(e.target.value)}>
-              <option value="">Elige un equipo…</option>
-              {ix.datos.equipos.map((e) => (
-                <option key={e.id} value={e.id}>{e.nombre}</option>
-              ))}
-            </select>
+            <SelectorEquipo enLinea id={id} {...aria} equipos={ix.datos.equipos} valor={destino} onCambiar={setDestino} />
           )}
         </Campo>
       )}

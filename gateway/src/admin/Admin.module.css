@@ -541,15 +541,6 @@ section[aria-label] {
   gap: var(--space-sm);
 }
 
-.agregar select {
-  flex: 1;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: #fff;
-}
-
 .actividad {
   list-style: none;
   margin: 0;
@@ -1039,7 +1030,6 @@ section[aria-label] {
 
 /* ---------- Selects con flecha propia, bien ubicada ---------- */
 
-.agregar select,
 .filtro select {
   appearance: none;
   padding-right: 40px;
@@ -1057,6 +1047,34 @@ section[aria-label] {
 
 .selectorApp {
   position: relative;
+}
+
+.selectorEquipo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.selectorEquipo .selectorBoton {
+  width: 100%;
+  min-width: 0;
+}
+
+.selectorEquipo .selectorLista {
+  width: 100%;
+  max-width: none;
+}
+
+.selectorEnLinea .selectorLista {
+  position: static;
+  margin-top: 6px;
+  box-shadow: none;
+}
+
+/* Sin equipo elegido: el texto de ayuda en gris, como un placeholder. */
+.selectorVacio .selectorNombre {
+  font-weight: 500;
+  color: var(--color-ink-muted);
 }
 
 .selectorBoton {
@@ -1108,6 +1126,14 @@ section[aria-label] {
   border-radius: 7px;
   background: var(--color-brand-deep);
   color: #fff;
+}
+
+.selectorEquipo .selectorTodas {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-surface-hover);
+  color: var(--color-ink-muted);
 }
 
 .selectorLista {

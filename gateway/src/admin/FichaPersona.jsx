@@ -8,6 +8,7 @@ import { Aviso, BotonIcono, Button, Cargando, Insignia, Modal } from '../compone
 import { ACCIONES, describir } from './auditoriaTexto.js';
 import { fijarMiembros, useDatos } from './datos.jsx';
 import { Avatar, IconoApp, IconoEquipo, colorApp, tonoAccion } from './colores.jsx';
+import SelectorEquipo from './SelectorEquipo.jsx';
 import { enLinea, formatoFecha, formatoRelativo, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
 
@@ -335,12 +336,7 @@ export default function FichaPersona({ id, onCerrar }) {
               )}
               {otrosEquipos.length > 0 && (
                 <div className={s.agregar}>
-                  <select value={equipoNuevo} onChange={(e) => setEquipoNuevo(e.target.value)} aria-label="Equipo al que agregarla">
-                    <option value="">Agregar a un equipo…</option>
-                    {otrosEquipos.map((e) => (
-                      <option key={e.id} value={e.id}>{e.nombre}</option>
-                    ))}
-                  </select>
+                  <SelectorEquipo equipos={otrosEquipos} valor={equipoNuevo} onCambiar={setEquipoNuevo} vacio="Agregar a un equipo…" etiqueta="Equipo al que agregarla" />
                   <Button variante="secundario" icono={Plus} disabled={!equipoNuevo} onClick={agregarAEquipo}>
                     Agregar
                   </Button>

@@ -5,6 +5,7 @@ import { ArrowRightLeft, CheckCircle2, ClipboardList, UserMinus, Users } from 'l
 import { api } from '../api/client.js';
 import { Aviso, Button, Campo, Modal } from '../components/ui.jsx';
 import { Avatar, MiniApp } from './colores.jsx';
+import SelectorEquipo from './SelectorEquipo.jsx';
 import { PersonasResumen } from './Impacto.jsx';
 import { fijarMiembros, quitarAccesos, useDatos } from './datos.jsx';
 import s from './Admin.module.css';
@@ -144,11 +145,7 @@ export function MoverMiembros({ equipo, personas, onCerrar, onHecho }) {
       <div className={s.formulario}>
         <Campo etiqueta="Equipo de destino">
           {(id, aria) => (
-            <select id={id} {...aria} value={destinoId} onChange={(e) => setDestinoId(e.target.value)}>
-              {otros.map((e) => (
-                <option key={e.id} value={e.id}>{e.nombre}</option>
-              ))}
-            </select>
+            <SelectorEquipo enLinea id={id} {...aria} equipos={otros} valor={destinoId} onCambiar={setDestinoId} />
           )}
         </Campo>
         <div className={s.segmento} role="radiogroup" aria-label="Copiar o mover">
@@ -254,14 +251,15 @@ export function PasarAEquipo({ app, personas, onCerrar, onHecho }) {
       <div className={s.formulario}>
         <Campo etiqueta="Equipo">
           {(id, aria) => (
-            <select id={id} {...aria} value={equipoId} onChange={(e) => setEquipoId(e.target.value)}>
-              {equipos.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nombre}
-                  {ix.deEquipo.get(e.id)?.has(app.id) ? ` (ya da ${app.nombre})` : ''}
-                </option>
-              ))}
-            </select>
+            <SelectorEquipo
+              enLinea
+              id={id}
+              {...aria}
+              equipos={equipos}
+              valor={equipoId}
+              onCambiar={setEquipoId}
+              detalle={(e) => `${e.miembros.length} ${e.miembros.length === 1 ? 'miembro' : 'miembros'}${ix.deEquipo.get(e.id)?.has(app.id) ? ` · ya da ${app.nombre}` : ''}`}
+            />
           )}
         </Campo>
         {equipo && !daLaApp && <Aviso tipo="info">{equipo.nombre} aún no da {app.nombre}: se le dará, así que todos sus miembros actuales también entrarán.</Aviso>}
