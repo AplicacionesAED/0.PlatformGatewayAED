@@ -15,13 +15,14 @@ import s from './Admin.module.css';
 
 // Ultima actividad: punto verde "En linea" (ultimos 5 min) con los minutos al lado, punto ambar si fue en la ultima hora y
 // solo el texto relativo si es mas vieja. Se usa en la tabla y en la ficha.
-export function UltimaActividad({ p }) {
+// `conApp`: en linea, muestra la app donde esta (solo en la ficha; la tabla se queda con el tiempo).
+export function UltimaActividad({ p, conApp = false }) {
   const ix = useDatos();
   if (!p.ultimaActividad) return <span className={s.ninguna}>Nunca</span>;
   const cuando = formatoRelativo(p.ultimaActividad);
   if (enLinea(p)) {
     // En linea en una app: su icono y nombre en lugar de los minutos.
-    const app = p.ultimaAppId ? ix?.appPorId?.get(p.ultimaAppId) : null;
+    const app = conApp && p.ultimaAppId ? ix?.appPorId?.get(p.ultimaAppId) : null;
     return (
       <span className={s.actividadCelda}>
         <span className={`${s.estado} ${s.estadoOk} ${s.enLinea}`}>En línea</span>
@@ -263,7 +264,7 @@ export default function FichaPersona({ id, onCerrar }) {
                 <span className={s.fichaHeroEmail}>{p.email}</span>
                 <InsigniasPersona p={p} />
                 <span className={s.fichaHeroDato}>
-                  Última actividad: <UltimaActividad p={p} />
+                  Última actividad: <UltimaActividad p={p} conApp />
                   {p.ultimaActividad && !enLinea(p) && <> ({formatoFecha(p.ultimaActividad)})</>}
                 </span>
                 <span className={s.fichaHeroDato}>Último inicio de sesión: {formatoFecha(p.ultimoLogin) ?? 'nunca'}</span>
