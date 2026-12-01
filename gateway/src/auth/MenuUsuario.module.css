@@ -1,4 +1,4 @@
-/* Menu de la persona en sesion: se pinta sobre el encabezado azul marino del portal y de la administracion. */
+/* Menu de la persona en sesion: se pinta sobre el encabezado blanco del portal y de la administracion. */
 
 .raiz {
   position: relative;
@@ -11,10 +11,10 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 10px 0 6px;
-  border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, #fff 8%, transparent);
-  color: #fff;
+  background: #fff;
+  color: var(--color-ink);
   font-size: var(--text-data-size);
   font-weight: 600;
   cursor: pointer;
@@ -23,7 +23,7 @@
 
 .boton:hover,
 .boton[aria-expanded='true'] {
-  background: color-mix(in srgb, #fff 16%, transparent);
+  background: var(--color-surface-hover);
 }
 
 .avatar {
@@ -32,7 +32,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--gradient-aed);
+  background: var(--color-primary);
+  color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
 }

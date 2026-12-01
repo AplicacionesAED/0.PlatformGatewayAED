@@ -1,24 +1,15 @@
-/* Administracion del portal: cabecera en Azul Profundo con indicadores y pestañas, tablas, tarjetas con el color de cada
-   app o equipo, y fichas laterales. */
+/* Administracion del portal: encabezado blanco, titulo con indicadores y pestañas segmentadas (rediseno 2026-12-01), tablas,
+   tarjetas con el color de cada app o equipo, y fichas laterales. */
 
-/* ---------- Cabecera: barra + hero en Azul Profundo, con brillos de la paleta aed ---------- */
+/* ---------- Cabecera: barra blanca y, debajo, titulo, indicadores y pestañas ---------- */
 
 .cabecera {
-  position: relative;
-  color: #fff;
-  background:
-    radial-gradient(circle at 88% -10%, rgba(32, 167, 161, 0.38), transparent 42%),
-    radial-gradient(circle at 8% 130%, rgba(35, 43, 237, 0.5), transparent 48%),
-    var(--color-brand-deep);
+  background: var(--color-bg);
 }
 
-/* Linea de Gradacion aed al pie de la cabecera. */
-.cabecera::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--gradient-aed);
+.barra {
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .barraInterna,
@@ -31,22 +22,22 @@
 }
 
 .barraInterna {
-  height: 60px;
+  height: 64px;
   display: flex;
   align-items: center;
   gap: var(--space-md);
 }
 
+/* El logo va a color: el encabezado es blanco. */
 .logo {
   height: 26px;
   width: auto;
-  filter: brightness(0) invert(1);
 }
 
 .divisor {
   width: 1px;
   height: 20px;
-  background: color-mix(in srgb, #fff 25%, transparent);
+  background: var(--color-border-strong);
 }
 
 .producto {
@@ -54,7 +45,7 @@
   font-weight: var(--text-label-weight);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, #fff 80%, transparent);
+  color: var(--color-ink-secondary);
 }
 
 .volver {
@@ -65,51 +56,57 @@
   min-height: 44px;
   font-size: var(--text-data-size);
   font-weight: 600;
-  color: color-mix(in srgb, #fff 88%, transparent);
+  color: var(--color-ink-secondary);
 }
 
 .volver:hover {
-  color: #fff;
-  text-decoration: underline;
+  color: var(--color-ink);
 }
 
 .hero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding-top: var(--space-lg);
+  gap: 20px;
+  padding-top: 28px;
 }
 
 .titulo {
-  font-size: var(--text-display-size);
+  margin: 0;
+  font-size: 1.625rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
 }
 
 .lead {
   margin-top: 4px;
-  color: color-mix(in srgb, #fff 72%, transparent);
+  color: var(--color-ink-secondary);
   max-width: 70ch;
 }
 
+/* Franja de indicadores: una sola tarjeta blanca partida en celdas. */
 .indicadores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(4, 1fr);
   min-height: 86px;
   margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  overflow: hidden;
 }
 
 .indicador {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-left: 4px solid var(--c);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.07);
+  gap: 6px;
+  padding: 16px 20px;
+  border-left: 1px solid var(--color-border);
+}
+
+.indicador:first-child {
+  border-left: 0;
 }
 
 .indicador dt {
@@ -117,8 +114,8 @@
   align-items: center;
   gap: 8px;
   font-size: var(--text-data-size);
-  font-weight: 600;
-  color: color-mix(in srgb, #fff 78%, transparent);
+  font-weight: 500;
+  color: var(--color-ink-secondary);
 }
 
 .indicador dt svg {
@@ -127,15 +124,21 @@
 
 .indicador dd {
   margin: 0;
-  font-size: 1.875rem;
+  font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 .tabs {
-  display: flex;
-  gap: 4px;
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -144,12 +147,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 18px;
-  border-bottom: 3px solid transparent;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: var(--text-data-size);
   font-weight: 600;
-  color: color-mix(in srgb, #fff 70%, transparent);
+  color: var(--color-ink-secondary);
   white-space: nowrap;
   transition:
     background var(--duration-fast) var(--ease-standard),
@@ -157,19 +160,18 @@
 }
 
 .tab:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-ink);
 }
 
 .tabOn {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border-bottom-color: var(--color-gradient-end);
+  color: var(--color-ink);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
 }
 
 .main {
   flex: 1;
-  padding-block: var(--space-xl) 72px;
+  padding-block: 20px 72px;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -255,7 +257,6 @@ section[aria-label] {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: 0 10px 30px -18px rgba(11, 45, 77, 0.35);
 }
 
 .tabla {
@@ -275,19 +276,14 @@ section[aria-label] {
 .tabla thead th {
   position: sticky;
   top: 0;
-  background: color-mix(in srgb, var(--color-brand-deep) 10%, white);
+  background: var(--color-bg);
   font-size: var(--text-label-size);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-ink-secondary);
 }
 
 .tabla tbody tr:last-child > * {
   border-bottom: 0;
-}
-
-.tabla tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--color-primary) 5%, white);
 }
 
 .tabla tbody tr:hover:not(.grupo) {
@@ -678,11 +674,18 @@ section[aria-label] {
 @media (max-width: 640px) {
   .indicadores {
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-sm);
   }
 
   .indicador {
     padding: 10px 12px;
+  }
+
+  .indicador:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .indicador:nth-child(n + 3) {
+    border-top: 1px solid var(--color-border);
   }
 
   .indicador dd {

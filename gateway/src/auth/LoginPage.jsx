@@ -111,7 +111,7 @@ export default function LoginPage() {
         </Campo>
 
         {error && <Aviso>{error}</Aviso>}
-        <Button type="submit" icono={LogIn} cargando={enviando} disabled={!email || !password}>
+        <Button type="submit" variante="secundario" icono={LogIn} cargando={enviando} disabled={!email || !password}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>

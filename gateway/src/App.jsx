@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock, History, Lock, Search } from 'lucide-react';
 import { APPS } from './apps.js';
-import { FOTOS } from './fotos.js';
 import { AUTH_ACTIVA, useAuth } from './auth/AuthContext.jsx';
 import MenuUsuario from './auth/MenuUsuario.jsx';
 import styles from './App.module.css';
@@ -87,26 +86,6 @@ function useSalud(apps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [claves]);
   return salud;
-}
-
-function Contador({ valor }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setN(valor);
-      return undefined;
-    }
-    let raf;
-    const inicio = performance.now();
-    const paso = (t) => {
-      const p = Math.min(1, (t - inicio) / 900);
-      setN(Math.round(valor * (1 - (1 - p) ** 3)));
-      if (p < 1) raf = requestAnimationFrame(paso);
-    };
-    raf = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(raf);
-  }, [valor]);
-  return n;
 }
 
 function Insignia({ disponible, estado }) {
@@ -215,16 +194,9 @@ function Seccion({ titulo, apps, salud }) {
   );
 }
 
+// Encabezado blanco (logo, buscador y cuenta) y, debajo, el saludo con el numero de aplicaciones de la persona.
 function Hero({ apps, usuario, busqueda, setBusqueda, alEnter, inputRef }) {
   const ahora = useAhora();
-  const [foto, setFoto] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setFoto((f) => (f + 1) % FOTOS.length), 7000);
-    return () => clearInterval(t);
-  }, []);
-
   const fecha = ahora.toLocaleDateString('es-CO', {
     weekday: 'long',
     day: 'numeric',
@@ -232,90 +204,41 @@ function Hero({ apps, usuario, busqueda, setBusqueda, alEnter, inputRef }) {
     timeZone: 'America/Bogota',
   });
   const totalDisponibles = apps.filter((a) => a.estado === 'disponible').length;
-  const totalAreas = new Set(apps.map((a) => a.area)).size;
+  const nombre = usuario?.nombre?.split(' ')[0];
 
   return (
     <div className={styles.top}>
-      <div className={styles.fotos} aria-hidden="true">
-        {FOTOS.map((f, i) => (
-          <img key={f.src} src={f.src} alt="" className={i === foto ? styles.fotoOn : undefined} />
-        ))}
-      </div>
-
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <img className={styles.logo} src={`${BASE}aed-logo.png`} alt="AED" />
           <span className={styles.divider} aria-hidden="true" />
           <span className={styles.product}>Plataforma</span>
-          <span className={styles.fecha}>{fecha}</span>
+          <label className={styles.search}>
+            <Search size={16} strokeWidth={2} aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="search"
+              placeholder="Buscar aplicación…"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && alEnter()}
+              aria-label="Buscar aplicación"
+              aria-keyshortcuts="/"
+            />
+            <kbd className={styles.kbd} aria-hidden="true">
+              /
+            </kbd>
+          </label>
           {usuario && <MenuUsuario usuario={usuario} />}
         </div>
       </header>
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <div className={styles.heroText}>
-            <span className={styles.eyebrow}>{saludo(ahora)}</span>
-            <h1 className={styles.title}>
-              Las herramientas de AED, <span className={styles.titleAccent}>en un solo lugar.</span>
-            </h1>
-            <p className={styles.lead}>
-              Cada módulo del negocio, de la contratación a la obra, con un único punto de entrada.
-            </p>
-            <label className={styles.search}>
-              <Search size={19} strokeWidth={2} aria-hidden="true" />
-              <input
-                ref={inputRef}
-                type="search"
-                placeholder="Buscar aplicación…"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && alEnter()}
-                aria-label="Buscar aplicación"
-                aria-keyshortcuts="/"
-              />
-              <kbd className={styles.kbd} aria-hidden="true">
-                /
-              </kbd>
-            </label>
-          </div>
-
-          <dl className={styles.stats}>
-            <div>
-              <dt>{usuario ? 'Tus aplicaciones' : 'Aplicaciones activas'}</dt>
-              <dd>
-                <Contador valor={totalDisponibles} />
-              </dd>
-            </div>
-            <div>
-              <dt>Áreas de negocio</dt>
-              <dd>
-                <Contador valor={totalAreas} />
-              </dd>
-            </div>
-            <div>
-              <dt>En desarrollo</dt>
-              <dd>
-                <Contador valor={apps.length - totalDisponibles} />
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div className={styles.heroFoot}>
-          <span className={styles.pie}>{FOTOS[foto].pie}</span>
-          <div className={styles.puntos} role="group" aria-label="Fotos de proyectos">
-            {FOTOS.map((f, i) => (
-              <button
-                key={f.src}
-                type="button"
-                className={i === foto ? styles.puntoOn : undefined}
-                aria-label={`Foto ${i + 1}`}
-                aria-pressed={i === foto}
-                onClick={() => setFoto(i)}
-              />
-            ))}
-          </div>
+          <h1 className={styles.title}>{nombre ? `${saludo(ahora)}, ${nombre}` : saludo(ahora)}</h1>
+          <p className={styles.lead}>
+            <span className={styles.fecha}>{fecha}</span> · {usuario ? 'Tienes' : 'Hay'} {totalDisponibles} {totalDisponibles === 1 ? 'aplicación' : 'aplicaciones'}
+          </p>
         </div>
       </section>
     </div>

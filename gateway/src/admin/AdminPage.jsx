@@ -51,10 +51,10 @@ function Indicadores() {
   const activas = usuarios.filter((u) => u.activo);
   const sinApps = activas.filter((u) => ix.appsDe(u).length === 0).length;
   const lista = [
-    ['Personas activas', activas.length, UserRound, '#20a7a1'],
-    ['Equipos', equipos.length, Users, '#8f95ff'],
-    ['Aplicaciones activas', apps.filter((a) => a.activa).length, AppWindow, '#22e76a'],
-    ['Sin aplicaciones', sinApps, UserX, sinApps ? '#ffb547' : '#22e76a'],
+    ['Personas activas', activas.length, UserRound, '#0e9384'],
+    ['Equipos', equipos.length, Users, '#232bed'],
+    ['Aplicaciones activas', apps.filter((a) => a.activa).length, AppWindow, '#12b76a'],
+    ['Sin aplicaciones', sinApps, UserX, sinApps ? '#f79009' : '#12b76a'],
   ];
   return (
     <dl className={s.indicadores}>
@@ -82,7 +82,7 @@ export default function AdminPage() {
           <div className={s.barraInterna}>
             <img className={s.logo} src={`${import.meta.env.BASE_URL}aed-logo.png`} alt="AED" />
             <span className={s.divisor} aria-hidden="true" />
-            <span className={s.producto}>Administración</span>
+            <span className={s.producto}>Plataforma</span>
             <Link to="/" className={s.volver}>
               <ArrowLeft size={16} aria-hidden="true" /> Volver al portal
             </Link>
@@ -92,7 +92,7 @@ export default function AdminPage() {
 
         <div className={s.hero}>
           <div>
-            <h1 className={s.titulo}>Accesos al portal</h1>
+            <h1 className={s.titulo}>Administración</h1>
             <p className={s.lead}>Quién entra a cada aplicación. Los permisos dentro de cada aplicación se siguen configurando en ella.</p>
           </div>
           <Indicadores />

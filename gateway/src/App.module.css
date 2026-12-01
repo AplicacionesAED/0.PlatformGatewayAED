@@ -1,80 +1,15 @@
 /* Landing de la Plataforma AED: portafolio de productos. Hero de marca (azul marino con retícula de plano y brillos
    del degradado aed), filtro por área y tarjetas con acento propio por aplicación (--acento). Tokens de tokens.css. */
 
-/* ---------- Cabecera + hero ---------- */
+/* ---------- Cabecera + saludo (rediseno 2026-12-01) ---------- */
 
 .top {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-brand-deep);
-  color: var(--color-primary-ink-on);
-  isolation: isolate;
-}
-
-/* Retícula tipo plano técnico, desvanecida hacia abajo. */
-.top::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(color-mix(in srgb, #fff 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, #fff 7%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
-}
-
-/* Velo azul marino sobre las fotos (texto legible a la izquierda) y brillos del degradado de marca. */
-.top::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(520px 320px at 6% 108%, color-mix(in srgb, var(--color-gradient-mid) 40%, transparent), transparent 70%),
-    linear-gradient(90deg, color-mix(in srgb, var(--color-brand-deep) 96%, transparent) 0%,
-      color-mix(in srgb, var(--color-brand-deep) 80%, transparent) 45%,
-      color-mix(in srgb, var(--color-brand-deep) 25%, transparent) 100%),
-    linear-gradient(0deg, color-mix(in srgb, var(--color-brand-deep) 70%, transparent), transparent 40%);
-}
-
-/* Fotos de proyectos: fundido cruzado, siempre recortadas al recuadro del hero (sin escalar, para que ninguna capa
-   se salga del borde mientras cambia). */
-.fotos {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  overflow: hidden;
-}
-
-.fotos img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 1400ms ease;
-}
-
-.fotos .fotoOn {
-  opacity: 1;
-}
-
-.fecha {
-  margin-left: auto;
-  font-size: var(--text-data-size);
-  color: color-mix(in srgb, #fff 72%, transparent);
-}
-
-.fecha::first-letter {
-  text-transform: uppercase;
+  background: var(--color-bg);
 }
 
 .header {
-  border-bottom: 1px solid color-mix(in srgb, #fff 12%, transparent);
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .headerInner,
@@ -88,23 +23,22 @@
 }
 
 .headerInner {
-  height: 60px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   gap: var(--space-md);
 }
 
-/* El logo es a color (degradado aed); sobre fondo oscuro se vuelve una silueta blanca, igual que en las apps. */
+/* El logo va a color: el encabezado es blanco. */
 .logo {
   height: 26px;
   width: auto;
-  filter: brightness(0) invert(1);
 }
 
 .divider {
   width: 1px;
   height: 20px;
-  background: color-mix(in srgb, #fff 25%, transparent);
+  background: var(--color-border-strong);
 }
 
 .product {
@@ -112,208 +46,83 @@
   font-weight: var(--text-label-weight);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, #fff 80%, transparent);
+  color: var(--color-ink-secondary);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 340px;
+  min-width: 0;
+  height: 40px;
+  margin-inline: auto;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink-muted);
+}
+
+.search:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: var(--color-ink-muted);
 }
 
 .hero {
-  padding-block: clamp(40px, 7vw, 88px) clamp(36px, 6vw, 72px);
+  padding-top: 28px;
 }
 
-.heroInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--space-2xl);
+.title {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
 }
 
-.heroText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
-  max-width: 660px;
+.lead {
+  margin: 4px 0 0;
+  color: var(--color-ink-secondary);
 }
 
+.fecha {
+  display: inline-block;
+}
+
+.fecha::first-letter {
+  text-transform: uppercase;
+}
+
+/* Rotulo pequeno sobre el titulo de la franja de proyectos. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-size: var(--text-label-size);
   font-weight: var(--text-label-weight);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, #fff 78%, transparent);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gradient-aed);
-}
-
-.title {
-  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.028em;
-  color: #fff;
-}
-
-.titleAccent {
-  background: linear-gradient(90deg, #9fb8ff 0%, #5fd8cf 45%, var(--color-gradient-end) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.lead {
-  max-width: 54ch;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: color-mix(in srgb, #fff 78%, transparent);
-}
-
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  max-width: 460px;
-  margin-top: var(--space-sm);
-  color: var(--color-ink-muted);
-}
-
-.search svg {
-  position: absolute;
-  left: 16px;
-  pointer-events: none;
-}
-
-.kbd {
-  position: absolute;
-  right: 14px;
-  min-width: 24px;
-  padding: 2px 7px;
-  border: 1px solid var(--color-border-strong);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  font: 600 var(--text-label-size) / 1.4 var(--font-mono);
-  text-align: center;
-  color: var(--color-ink-muted);
-  pointer-events: none;
-}
-
-.search input:focus + .kbd,
-.search input:not(:placeholder-shown) + .kbd {
-  display: none;
-}
-
-.search input {
-  width: 100%;
-  height: 52px;
-  padding: 0 48px 0 48px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: #fff;
-  color: var(--color-ink);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  transition: box-shadow var(--duration-standard) var(--ease-standard);
-}
-
-.search input::placeholder {
-  color: var(--color-ink-muted);
-}
-
-.search input:focus {
-  outline: none;
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-gradient-end) 65%, transparent),
-    0 10px 30px rgba(0, 0, 0, 0.22);
-}
-
-/* Cifras del ecosistema. */
-.stats {
-  display: flex;
-  gap: var(--space-xl);
-  margin: 0;
-  padding: var(--space-lg) var(--space-xl);
-  border: 1px solid color-mix(in srgb, #fff 14%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, #fff 6%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-.stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-}
-
-.stats dt {
-  font-size: var(--text-data-size);
-  color: color-mix(in srgb, #fff 72%, transparent);
-}
-
-.stats dd {
-  margin: 0;
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.heroFoot {
-  width: 100%;
-  max-width: 1240px;
-  margin: var(--space-xl) auto 0;
-  padding-inline: var(--space-lg);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-md);
-}
-
-.pie {
-  font-size: var(--text-label-size);
-  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, #fff 70%, transparent);
-}
-
-.puntos {
-  display: flex;
-  gap: 6px;
-}
-
-/* Área de toque de 24 px con la barra visible dentro. */
-.puntos button {
-  position: relative;
-  width: 28px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.puntos button::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  border-radius: 3px;
-  background: color-mix(in srgb, #fff 35%, transparent);
-  transition: background var(--duration-standard) var(--ease-standard);
-}
-
-.puntos .puntoOn::after {
-  background: var(--color-gradient-end);
 }
 
 /* ---------- Catálogo ---------- */
@@ -371,44 +180,43 @@
 
 .main {
   flex: 1;
-  padding-block: var(--space-xl) 72px;
+  padding-block: 20px 72px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
 }
 
 .filters {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
 }
 
 .chip {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  background: #fff;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--color-ink-secondary);
   font-size: var(--text-data-size);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    background var(--duration-standard) var(--ease-standard),
-    border-color var(--duration-standard) var(--ease-standard),
-    color var(--duration-standard) var(--ease-standard);
 }
 
 .chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .chipOn,
 .chipOn:hover {
-  background: var(--color-brand-deep);
-  border-color: var(--color-brand-deep);
-  color: #fff;
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
 }
 
 .section {
@@ -493,9 +301,9 @@
 }
 
 .cardLive:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--acento) 45%, var(--color-border));
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--acento) 18%, transparent);
+  transform: translateY(-2px);
+  border-color: var(--color-border-strong);
+  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
 }
 
 /* Franja superior con el color de la app y una trama de puntos. */
@@ -504,26 +312,23 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  min-height: 116px;
+  min-height: 96px;
   padding: var(--space-md);
-  background:
-    radial-gradient(color-mix(in srgb, var(--acento) 22%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px,
-    linear-gradient(135deg, color-mix(in srgb, var(--acento) 16%, #fff), color-mix(in srgb, var(--acento) 5%, #fff));
-  border-bottom: 1px solid color-mix(in srgb, var(--acento) 14%, var(--color-border));
+  /* Sin trama ni degradado (rediseno 2026-12-01): la identidad la da el icono de color. */
+  background: #fff;
 }
 
 .icon {
   position: absolute;
   top: var(--space-md);
   left: var(--space-md);
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--acento);
   color: #fff;
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--acento) 38%, transparent);
 }
 
 .area {
@@ -737,16 +542,11 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 900px) {
-  .heroInner {
-    grid-template-columns: 1fr;
-    gap: var(--space-xl);
-  }
-
-  .stats {
-    justify-content: space-between;
-    gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
+@media (max-width: 640px) {
+  .product,
+  .divider,
+  .kbd {
+    display: none;
   }
 }
 
@@ -758,15 +558,6 @@
     padding-inline: 16px;
   }
 
-  .stats dd {
-    font-size: 1.75rem;
-  }
-
-  .fecha {
-    display: none;
-  }
-
-  .heroFoot,
   .proyectosInner {
     padding-inline: 16px;
   }

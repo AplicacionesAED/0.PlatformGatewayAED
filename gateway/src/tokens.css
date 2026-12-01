@@ -54,30 +54,32 @@
      compite visualmente con el azul vibrante de las acciones reales. Via
      color-mix(), no hex fijo, para que el porcentaje de marca quede
      documentado en el propio valor. */
-  --color-bg: color-mix(in srgb, var(--color-primary) 5%, white);
-  --color-surface: color-mix(in srgb, var(--color-primary) 3%, white);
-  --color-surface-sunken: color-mix(in srgb, var(--color-primary) 8%, white);
-  --color-surface-hover: color-mix(in srgb, var(--color-primary) 13%, white);
+  /* Neutros del rediseno 2026-12-01 (estilo Debti, mockups aprobados): grises frios sin tinte de marca; el azul queda solo
+     para acciones y estados. Reemplaza la escala tintada que describe el comentario de arriba. */
+  --color-bg: #f3f5f4;
+  --color-surface: #f9fafb;
+  --color-surface-sunken: #f2f4f7;
+  --color-surface-hover: #eaecf0;
   /* Un paso mas oscuro que surface-hover, solo para el hover de una fila que
      YA tenia el rayado zebra (surface-sunken) -- sin esto, esa fila se veia
      "resetear" al mismo tono de hover que una fila blanca en vez de
      oscurecerse un poco mas (pedido explicito del usuario, 2026-09-10). */
-  --color-surface-hover-strong: color-mix(in srgb, var(--color-primary) 17%, white);
-  --color-border: color-mix(in srgb, var(--color-primary) 11%, white);
-  --color-border-strong: color-mix(in srgb, var(--color-primary) 20%, white);
-  --color-ink: #10151f;
-  --color-ink-secondary: color-mix(in srgb, var(--color-brand-deep) 65%, #2b3341);
-  --color-ink-muted: color-mix(in srgb, var(--color-brand-deep) 58%, #545e70);
+  --color-surface-hover-strong: #e4e7ec;
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+  --color-ink: #101828;
+  --color-ink-secondary: #475467;
+  --color-ink-muted: #667085;
 
   /* Colors -- semantic */
-  --color-success-ink: #014145;
-  --color-success-surface: #dff3ea;
-  --color-warning-ink: #8a5a00;
-  --color-warning-surface: #fff3d6;
-  --color-danger-ink: #9f2b25;
-  --color-danger-surface: #fbe9e7;
+  --color-success-ink: #067647;
+  --color-success-surface: #ecfdf3;
+  --color-warning-ink: #b54708;
+  --color-warning-surface: #fffaeb;
+  --color-danger-ink: #b42318;
+  --color-danger-surface: #fef3f2;
   --color-info-ink: #232bed;
-  --color-info-surface: #e8e9fd;
+  --color-info-surface: #eef0ff;
 
   /* Typography */
   /* Inter para todo (2026-10-03): legible a 12-14 px y con cifras tabulares para
@@ -116,8 +118,8 @@
 
   /* Radius */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-full: 999px;
 
   /* Spacing */

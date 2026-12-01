@@ -31,8 +31,7 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--color-brand-deep) 70%, transparent) 0%, color-mix(in srgb, var(--color-brand-deep) 25%, transparent) 45%, color-mix(in srgb, var(--color-brand-deep) 85%, transparent) 100%),
-    radial-gradient(520px 320px at 0% 100%, color-mix(in srgb, var(--color-gradient-mid) 40%, transparent), transparent 70%);
+    linear-gradient(180deg, color-mix(in srgb, var(--color-brand-deep) 82%, transparent) 0%, color-mix(in srgb, var(--color-brand-deep) 62%, transparent) 45%, color-mix(in srgb, var(--color-brand-deep) 92%, transparent) 100%);
 }
 
 .marcaContenido {
@@ -71,19 +70,35 @@
 }
 
 .frase {
-  max-width: 14ch;
+  max-width: 16ch;
   margin-top: var(--space-md);
-  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+  font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.028em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* Iconos de las aplicaciones del portal, cada uno con su color. */
+.apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-lg);
+}
+
+.app {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--acento);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .acento {
-  background: linear-gradient(90deg, #9fb8ff 0%, #5fd8cf 45%, var(--color-gradient-end) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: color-mix(in srgb, #fff 72%, transparent);
 }
 
 .pie {
@@ -103,7 +118,11 @@
 
 .tarjeta {
   width: 100%;
-  max-width: 420px;
+  max-width: 464px;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -117,9 +136,9 @@
 }
 
 .cabecera h1 {
-  font-size: var(--text-display-size);
+  font-size: 1.625rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .cabecera p {
@@ -133,19 +152,24 @@
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-primary);
   font-weight: 600;
-  color: var(--color-ink);
-  transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+  color: #fff;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+/* El logo de Microsoft va sobre una pastilla blanca: sus colores no se leen sobre el azul. */
+.microsoft svg {
+  padding: 3px;
+  border-radius: 4px;
+  background: #fff;
+  box-sizing: content-box;
 }
 
 .microsoft:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 88%, #000);
 }
 
 .nota {
@@ -254,5 +278,9 @@
   .panel {
     padding: var(--space-lg) 16px;
     align-items: start;
+  }
+
+  .tarjeta {
+    padding: 24px 20px;
   }
 }
