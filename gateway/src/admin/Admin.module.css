@@ -483,23 +483,25 @@ section[aria-label] {
 .fichaSeccion {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-border);
+  gap: 12px;
+  padding: 18px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
 }
 
 .fichaSeccion h3 {
-  font-size: var(--text-title-size);
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
+/* Listas dentro de una seccion: filas separadas por una linea, sin marco propio (la seccion ya es la tarjeta). */
 .listaApps,
 .listaFilas {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-top: 1px solid var(--color-border);
 }
 
 .listaApps li,
@@ -508,8 +510,8 @@ section[aria-label] {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  min-height: 48px;
-  padding: 2px 6px 2px 14px;
+  min-height: 52px;
+  padding: 4px 0;
 }
 
 .listaApps li + li,
@@ -559,13 +561,22 @@ section[aria-label] {
 }
 
 .actividad li {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 0 6px 12px;
-  border-left: 3px solid var(--t, var(--color-border-strong));
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--t, transparent) 9%, transparent), transparent 70%);
+  padding: 0 0 0 18px;
+}
+
+.actividad li::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--t, var(--color-border-strong));
 }
 
 .actividadFecha {
@@ -770,7 +781,7 @@ section[aria-label] {
 }
 
 .appConAcceso {
-  background: color-mix(in srgb, var(--c) 9%, white);
+  font-weight: 500;
 }
 
 .tono_ok {
@@ -827,16 +838,16 @@ section[aria-label] {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: 18px 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  border-left: 5px solid var(--c);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, white), color-mix(in srgb, var(--c) 5%, white));
+  background: #fff;
 }
 
 .fichaHero > .iconoApp {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
 }
 
 .fichaHeroTexto {
@@ -857,21 +868,21 @@ section[aria-label] {
 }
 
 .fichaHeroCifra {
-  font-size: 2rem;
+  font-size: 1.875rem;
   font-weight: 700;
   line-height: 1;
-  color: color-mix(in srgb, var(--c) 78%, black);
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Equipos: iniciales sobre su color ---------- */
+/* ---------- Equipos: icono de personas en un circulo de su color ---------- */
 
 .iconoEquipo {
   border-radius: 50%;
 }
 
 .listaFilas .iconoEquipo {
-  font-size: 0.6875rem;
+  border-radius: 50%;
 }
 
 .iconoEquipoGrande {

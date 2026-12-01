@@ -341,26 +341,24 @@
   border-radius: 0;
 }
 
-/* Cabecera del panel en Azul Profundo con la linea de Gradacion aed debajo. Solo hijos directos: un dialogo abierto dentro del panel no la hereda. */
+/* Cabecera del panel blanca, como el encabezado de las paginas (rediseno 2026-12-01). Solo hijos directos: un dialogo
+   abierto dentro del panel no la hereda. */
 .lateral > .modalCuerpo > .modalCabecera {
-  border-bottom: 0;
-  background:
-    linear-gradient(var(--color-brand-deep), var(--color-brand-deep)) top / 100% calc(100% - 3px) no-repeat,
-    var(--gradient-aed);
-  color: #fff;
+  min-height: 64px;
+  padding-block: 10px;
+  background: #fff;
 }
 
-.lateral > .modalCuerpo > .modalCabecera .iconBtn {
-  color: color-mix(in srgb, #fff 80%, transparent);
+.lateral > .modalCuerpo > .modalCabecera h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
-.lateral > .modalCuerpo > .modalCabecera .iconBtn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
+/* Fondo gris: las secciones de la ficha van encima como tarjetas blancas. */
 .lateral > .modalCuerpo > .modalContenido {
-  background: var(--color-surface);
+  gap: var(--space-md);
+  padding: 20px 24px 32px;
+  background: var(--color-bg);
 }
 
 .modalCuerpo {
