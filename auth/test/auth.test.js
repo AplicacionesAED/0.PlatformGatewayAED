@@ -123,6 +123,18 @@ describe('portal-auth (HTTP)', () => {
       const acciones = (await Auditoria.findAll()).map((a) => a.accion);
       assert.ok(acciones.includes('login.ok') && acciones.includes('login.fallido'));
     });
+
+    it('el intento fallido guarda el motivo (la persona recibe siempre la misma respuesta)', async () => {
+      await persona('ana@gmail.test');
+      await persona('ina@gmail.test', { activo: false });
+      await persona('sin@gmail.test', { password_hash: null });
+      await persona('jefa@aed.com.co');
+      for (const correo of ['ana@gmail.test', 'ina@gmail.test', 'sin@gmail.test', 'jefa@aed.com.co', 'nadie@gmail.test']) {
+        assert.equal((await cliente().post('/api/auth/login', { email: correo, password: 'Mala-clave1!' })).status, 401);
+      }
+      const motivos = Object.fromEntries((await Auditoria.findAll({ where: { accion: 'login.fallido' } })).map((a) => [a.detalle.email, a.detalle.motivo]));
+      assert.deepEqual(motivos, { 'ana@gmail.test': 'password', 'ina@gmail.test': 'inactivo', 'sin@gmail.test': 'sin-password', 'jefa@aed.com.co': 'corporativo', 'nadie@gmail.test': 'no-existe' });
+    });
   });
 
   describe('última actividad', () => {

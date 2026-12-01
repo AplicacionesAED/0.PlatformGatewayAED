@@ -95,7 +95,9 @@ async function login({ email, password }, ctx) {
       const bloquear = intentos >= MAX_INTENTOS;
       await usuario.update({ intentos_fallidos: bloquear ? 0 : intentos, bloqueado_hasta: bloquear ? new Date(Date.now() + BLOQUEO_MINUTOS * 60 * 1000) : null });
     }
-    await auditoria.registrar({ ...ctx, actorId: usuario?.id ?? null, accion: 'login.fallido', entidad: 'usuario', entidadId: usuario?.id ?? null, detalle: { metodo: 'password', email: correo } });
+    // Por que fallo, para que la auditoria lo diga claro (a la persona siempre se le responde lo mismo).
+    const motivo = !usuario ? 'no-existe' : !usuario.activo ? 'inactivo' : esDominioCorporativo(correo) ? 'corporativo' : !usuario.password_hash ? 'sin-password' : 'password';
+    await auditoria.registrar({ ...ctx, actorId: usuario?.id ?? null, accion: 'login.fallido', entidad: 'usuario', entidadId: usuario?.id ?? null, detalle: { metodo: 'password', email: correo, motivo } });
     throw new ApiError(401, CREDENCIALES_INVALIDAS);
   }
 
@@ -124,7 +126,7 @@ async function loginMicrosoft({ microsoftId, email, nombre }, ctx) {
   }
 
   if (!usuario) {
-    await auditoria.registrar({ ...ctx, accion: 'login.fallido', detalle: { metodo: 'microsoft', email: correo } });
+    await auditoria.registrar({ ...ctx, accion: 'login.fallido', detalle: { metodo: 'microsoft', email: correo, motivo: 'no-existe' } });
     throw new ApiError(404, 'OAuthAccountNotFound');
   }
   if (!usuario.activo) {
