@@ -40,7 +40,7 @@ function QueAtender() {
   const sinEquipo = activas.filter((u) => u.equipos.length === 0).length;
   const avisos = [
     nunca && [UserRoundX, `${nunca} ${nunca === 1 ? 'persona nunca ha entrado' : 'personas nunca han entrado'}`, 'Tienen cuenta activa y ningún ingreso', '/admin/personas?filtro=nunca'],
-    sinApps && [AppWindow, `${sinApps} ${sinApps === 1 ? 'persona' : 'personas'} sin aplicaciones`, 'Tienen cuenta activa pero no entran a nada', '/admin/personas?filtro=sinApps'],
+    sinApps && [AppWindow, `${sinApps} ${sinApps === 1 ? 'persona' : 'personas'} sin aplicaciones`, 'Tienen cuenta activa pero no entran a nada', '/admin/personas'],
     sinEquipo && [UsersRound, `${sinEquipo} ${sinEquipo === 1 ? 'persona' : 'personas'} sin equipo`, 'Solo tienen accesos dados a mano', '/admin/equipos'],
   ].filter(Boolean);
 

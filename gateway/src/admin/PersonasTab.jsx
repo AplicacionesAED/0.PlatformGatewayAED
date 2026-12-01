@@ -10,7 +10,7 @@ import { Avatar, MiniApp, MiniEquipo } from './colores.jsx';
 import { Cifra, Resumen } from './Resumen.jsx';
 import SelectorApp from './SelectorApp.jsx';
 import { SelectorAplicacion, SelectorEquipo } from './Selector.jsx';
-import { enLinea, formatoFecha, ultimaHora } from './useCarga.js';
+import { formatoFecha } from './useCarga.js';
 import s from './Admin.module.css';
 
 // Como entra la persona, en una sola linea (la ficha muestra el detalle completo).
@@ -248,12 +248,7 @@ export default function PersonasTab() {
       ['todas', 'Todas', () => true],
       ['activas', 'Activas', (u) => u.activo],
       ['inactivas', 'Inactivas', (u) => !u.activo],
-      ['enLinea', 'En línea', enLinea],
-      ['ultimaHora', 'Última hora', ultimaHora],
-      ['admins', 'Administradores', (u) => u.esAdmin],
-      ['sinApps', 'Sin aplicaciones', (u) => u.activo && ix.appsDe(u).length === 0],
       ['nunca', 'Nunca han entrado', (u) => !u.ultimoLogin],
-      ['temporal', 'Contraseña temporal', (u) => u.debeCambiarPassword],
     ];
     return lista.map(([clave, nombre, fn]) => ({ clave, nombre, fn, total: ix.datos.usuarios.filter(fn).length }));
   }, [ix]);
