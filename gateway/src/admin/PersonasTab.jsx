@@ -9,7 +9,7 @@ import { ModalTemporal, UltimaActividad } from './FichaPersona.jsx';
 import { Avatar, MiniApp, MiniEquipo } from './colores.jsx';
 import { Cifra, Resumen } from './Resumen.jsx';
 import SelectorApp from './SelectorApp.jsx';
-import SelectorEquipo from './SelectorEquipo.jsx';
+import { SelectorAplicacion, SelectorEquipo } from './Selector.jsx';
 import { enLinea, formatoFecha, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
 
@@ -205,12 +205,7 @@ function ModalLote({ tipo, personas, onCerrar, onHecho }) {
       {tipo === 'app' && (
         <Campo etiqueta="Aplicación" ayuda="Se da directamente a cada persona. Quienes ya la tienen directa se omiten.">
           {(id, aria) => (
-            <select id={id} {...aria} value={destino} onChange={(e) => setDestino(e.target.value)}>
-              <option value="">Elige una aplicación…</option>
-              {ix.datos.apps.map((a) => (
-                <option key={a.id} value={a.id}>{a.nombre}{a.activa ? '' : ' (inactiva)'}</option>
-              ))}
-            </select>
+            <SelectorAplicacion enLinea id={id} {...aria} apps={ix.datos.apps} valor={destino} onCambiar={setDestino} />
           )}
         </Campo>
       )}

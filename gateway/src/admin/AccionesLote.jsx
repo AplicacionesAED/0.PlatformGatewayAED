@@ -5,7 +5,7 @@ import { ArrowRightLeft, CheckCircle2, ClipboardList, UserMinus, Users } from 'l
 import { api } from '../api/client.js';
 import { Aviso, Button, Campo, Modal } from '../components/ui.jsx';
 import { Avatar, MiniApp } from './colores.jsx';
-import SelectorEquipo from './SelectorEquipo.jsx';
+import { SelectorEquipo } from './Selector.jsx';
 import { PersonasResumen } from './Impacto.jsx';
 import { fijarMiembros, quitarAccesos, useDatos } from './datos.jsx';
 import s from './Admin.module.css';

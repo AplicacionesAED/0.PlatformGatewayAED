@@ -10,8 +10,9 @@ import { FILTROS_PERSONA } from './filtrosPersona.js';
 
 const textoPersona = (m) => `${m.nombre} ${m.email}`;
 import { fijarMiembros, useAbrirPersona, useDatos } from './datos.jsx';
-import { Avatar, IconoApp, IconoEquipo, MiniApp, colorApp, colorDe } from './colores.jsx';
+import { Avatar, IconoApp, IconoEquipo, MiniApp, colorDe } from './colores.jsx';
 import { Cifra, Resumen } from './Resumen.jsx';
+import { SelectorAplicacion } from './Selector.jsx';
 import s from './Admin.module.css';
 
 function ModalEquipo({ equipo, abierto, onCerrar, onGuardado }) {
@@ -115,6 +116,7 @@ function FichaEquipo({ equipo, onCerrar, onEditar, onEliminar }) {
   const [quitandoApp, setQuitandoApp] = useState(null);
   const [lote, setLote] = useState(null); // { tipo: 'quitar' | 'mover' | 'agregar', personas? }
   const [limpieza, setLimpieza] = useState(null); // { app, lista }
+  const [appNueva, setAppNueva] = useState('');
 
   // Devuelve si salio bien.
   async function tras(promesa) {
@@ -154,6 +156,10 @@ function FichaEquipo({ equipo, onCerrar, onEditar, onEliminar }) {
     [equipo.miembros, ix.personaPorId]
   );
   const inactivas = personasMiembro.filter((u) => u.activo === false);
+  // Aplicaciones: las que da el equipo en la lista; las demas, en el selector para darlas.
+  const daApp = (a) => Boolean(ix.deEquipo.get(equipo.id)?.has(a.id));
+  const susApps = (ix.datos?.apps ?? []).filter(daApp);
+  const otrasApps = (ix.datos?.apps ?? []).filter((a) => !daApp(a));
 
   return (
     <Modal abierto onCerrar={onCerrar} titulo={equipo.nombre} ancho={760} lateral>
@@ -172,21 +178,42 @@ function FichaEquipo({ equipo, onCerrar, onEditar, onEliminar }) {
 
       <section className={s.fichaSeccion} aria-labelledby="equipo-apps">
         <h3 id="equipo-apps">Aplicaciones</h3>
-        <p className={s.sub}>Todos los miembros entran a las aplicaciones marcadas.</p>
-        <ul className={s.listaApps}>
-          {(ix.datos?.apps ?? []).map((a) => (
-            <li key={a.id} className={ix.deEquipo.get(equipo.id)?.has(a.id) ? s.appConAcceso : undefined} style={{ '--c': colorApp(a) }}>
-              <label className={s.casilla}>
-                <input type="checkbox" checked={Boolean(ix.deEquipo.get(equipo.id)?.has(a.id))} disabled={pendientes.has(a.id)} onChange={() => alternarApp(a)} />
-                <IconoApp app={a} tam={16} />
-                <span>
-                  {a.nombre}
-                  {!a.activa && <span className={s.sub}>Aplicación inactiva</span>}
+        <p className={s.sub}>Todos los miembros entran a estas aplicaciones.</p>
+        {susApps.length === 0 ? (
+          <p className={s.sub}>El equipo aún no da ninguna aplicación.</p>
+        ) : (
+          <ul className={s.listaFilas}>
+            {susApps.map((a) => (
+              <li key={a.id}>
+                <span className={s.filaApp}>
+                  <IconoApp app={a} tam={16} />
+                  <span>
+                    {a.nombre}
+                    {!a.activa && <span className={s.sub}>Aplicación inactiva</span>}
+                  </span>
                 </span>
-              </label>
-            </li>
-          ))}
-        </ul>
+                <BotonIcono icono={X} etiqueta={`Quitar ${a.nombre} al equipo ${equipo.nombre}`} disabled={pendientes.has(a.id)} onClick={() => alternarApp(a)} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {otrasApps.length > 0 && (
+          <div className={s.agregar}>
+            <SelectorAplicacion apps={otrasApps} valor={appNueva} onCambiar={setAppNueva} vacio="Dar una aplicación al equipo…" etiqueta="Aplicación que dar al equipo" />
+            <Button
+              variante="secundario"
+              icono={Plus}
+              disabled={!appNueva}
+              onClick={() => {
+                const app = ix.appPorId.get(Number(appNueva));
+                setAppNueva('');
+                if (app) alternarApp(app);
+              }}
+            >
+              Agregar
+            </Button>
+          </div>
+        )}
       </section>
 
       <section className={s.fichaSeccion} aria-labelledby="equipo-miembros">

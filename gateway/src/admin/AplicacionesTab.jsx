@@ -9,7 +9,7 @@ import { AgregarVarios, PasarAEquipo, QuitarDirectos } from './AccionesLote.jsx'
 import { FILTROS_PERSONA } from './filtrosPersona.js';
 import { useAbrirPersona, useDatos } from './datos.jsx';
 import { Avatar, IconoApp, IconoEquipo, MiniEquipo, colorApp } from './colores.jsx';
-import SelectorEquipo from './SelectorEquipo.jsx';
+import { SelectorEquipo } from './Selector.jsx';
 import { APPS } from '../apps.js';
 import s from './Admin.module.css';
 

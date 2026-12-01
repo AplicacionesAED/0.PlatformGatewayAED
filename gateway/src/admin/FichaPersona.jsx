@@ -7,8 +7,8 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { Aviso, BotonIcono, Button, Cargando, Insignia, Modal } from '../components/ui.jsx';
 import { ACCIONES, describir } from './auditoriaTexto.js';
 import { fijarMiembros, useDatos } from './datos.jsx';
-import { Avatar, IconoApp, IconoEquipo, colorApp, tonoAccion } from './colores.jsx';
-import SelectorEquipo from './SelectorEquipo.jsx';
+import { Avatar, IconoApp, IconoEquipo, tonoAccion } from './colores.jsx';
+import { SelectorAplicacion, SelectorEquipo } from './Selector.jsx';
 import { enLinea, formatoFecha, formatoRelativo, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
 
@@ -156,6 +156,7 @@ export default function FichaPersona({ id, onCerrar }) {
   const [trabajando, setTrabajando] = useState(false);
   const [pendientes, setPendientes] = useState(() => new Set());
   const [equipoNuevo, setEquipoNuevo] = useState('');
+  const [appNueva, setAppNueva] = useState('');
   const [version, setVersion] = useState(0);
 
   const p = id != null ? ix.personaPorId?.get(id) : null;
@@ -163,6 +164,7 @@ export default function FichaPersona({ id, onCerrar }) {
   useEffect(() => {
     setError(null);
     setEquipoNuevo('');
+    setAppNueva('');
   }, [id]);
 
   // Devuelve si salio bien.
@@ -210,6 +212,13 @@ export default function FichaPersona({ id, onCerrar }) {
     });
   }
 
+  function darApp() {
+    const app = ix.appPorId.get(Number(appNueva));
+    if (!app) return;
+    setAppNueva('');
+    alternarApp(app, null);
+  }
+
   async function agregarAEquipo() {
     const equipo = ix.equipoPorId.get(Number(equipoNuevo));
     if (!equipo) return;
@@ -228,6 +237,9 @@ export default function FichaPersona({ id, onCerrar }) {
   const [tituloConf, cuerpoConf, botonConf] = confirmar && p ? TEXTO_CONFIRMAR[confirmar](p) : [];
   const susEquipos = p ? new Set(p.equipos.map((e) => e.id)) : new Set();
   const otrosEquipos = (ix.datos?.equipos ?? []).filter((e) => !susEquipos.has(e.id));
+  // Aplicaciones: las que tiene (directas o por equipo) en la lista; las demas, en el selector para darlas.
+  const susApps = (ix.datos?.apps ?? []).filter((a) => origenes.has(a.id));
+  const otrasApps = (ix.datos?.apps ?? []).filter((a) => !origenes.has(a.id));
 
   return (
     <>
@@ -284,20 +296,22 @@ export default function FichaPersona({ id, onCerrar }) {
 
             <section className={s.fichaSeccion} aria-labelledby="ficha-apps">
               <h3 id="ficha-apps">Aplicaciones</h3>
-              <p className={s.sub}>La casilla da la aplicación directamente. Lo que llega por un equipo se quita desde el equipo.</p>
-              <ul className={s.listaApps}>
-                {(ix.datos?.apps ?? []).map((a) => {
+              <p className={s.sub}>Las que se dieron directamente se quitan aquí; las que llegan por un equipo, desde el equipo.</p>
+              {susApps.length === 0 ? (
+                <p className={s.sub}>No entra a ninguna aplicación.</p>
+              ) : (
+              <ul className={s.listaFilas}>
+                {susApps.map((a) => {
                   const o = origenes.get(a.id);
                   return (
-                    <li key={a.id} className={o ? s.appConAcceso : undefined} style={{ '--c': colorApp(a) }}>
-                      <label className={s.casilla}>
-                        <input type="checkbox" checked={Boolean(o?.accesoId)} disabled={pendientes.has(a.id)} onChange={() => alternarApp(a, o?.accesoId)} />
+                    <li key={a.id}>
+                      <span className={s.filaApp}>
                         <IconoApp app={a} tam={16} />
                         <span>
                           {a.nombre}
                           {!a.activa && <span className={s.sub}>Aplicación inactiva</span>}
                         </span>
-                      </label>
+                      </span>
                       <span className={s.filaMarcas}>
                         {/* Directo dado por una app (p. ej. RR.HH.): esa app lo repone al sincronizar. */}
                         {o?.accesoId && ix.gestionadoPor(o.accesoId) && (
@@ -310,11 +324,25 @@ export default function FichaPersona({ id, onCerrar }) {
                             Por {o.equipos.map((e) => e.nombre).join(', ')}
                           </Insignia>
                         )}
+                        {o.accesoId ? (
+                          <BotonIcono icono={X} etiqueta={`Quitar el acceso directo a ${a.nombre}`} disabled={pendientes.has(a.id)} onClick={() => alternarApp(a, o.accesoId)} />
+                        ) : (
+                          <span className={s.sinBoton} aria-hidden="true" />
+                        )}
                       </span>
                     </li>
                   );
                 })}
               </ul>
+              )}
+              {otrasApps.length > 0 && (
+                <div className={s.agregar}>
+                  <SelectorAplicacion apps={otrasApps} valor={appNueva} onCambiar={setAppNueva} vacio="Dar una aplicación…" etiqueta="Aplicación que darle" />
+                  <Button variante="secundario" icono={Plus} disabled={!appNueva} onClick={darApp}>
+                    Agregar
+                  </Button>
+                </div>
+              )}
             </section>
 
             <section className={s.fichaSeccion} aria-labelledby="ficha-equipos">

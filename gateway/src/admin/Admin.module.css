@@ -418,8 +418,7 @@ section[aria-label] {
   padding-right: 0 !important;
 }
 
-.celdaMarca input,
-.listaApps input {
+.celdaMarca input {
   width: 20px;
   height: 20px;
   cursor: pointer;
@@ -496,7 +495,6 @@ section[aria-label] {
 }
 
 /* Listas dentro de una seccion: filas separadas por una linea, sin marco propio (la seccion ya es la tarjeta). */
-.listaApps,
 .listaFilas {
   list-style: none;
   margin: 0;
@@ -504,7 +502,6 @@ section[aria-label] {
   border-top: 1px solid var(--color-border);
 }
 
-.listaApps li,
 .listaFilas li {
   display: flex;
   align-items: center;
@@ -514,7 +511,6 @@ section[aria-label] {
   padding: 4px 0;
 }
 
-.listaApps li + li,
 .listaFilas li + li {
   border-top: 1px solid var(--color-border);
 }
@@ -764,15 +760,10 @@ section[aria-label] {
   color: #fff;
 }
 
-.listaApps .iconoApp,
 .listaFilas .iconoApp {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-}
-
-.appConAcceso {
-  font-weight: 500;
 }
 
 .tono_ok {
@@ -1049,18 +1040,18 @@ section[aria-label] {
   position: relative;
 }
 
-.selectorEquipo {
+.selectorCampo {
   position: relative;
   flex: 1;
   min-width: 0;
 }
 
-.selectorEquipo .selectorBoton {
+.selectorCampo .selectorBoton {
   width: 100%;
   min-width: 0;
 }
 
-.selectorEquipo .selectorLista {
+.selectorCampo .selectorLista {
   width: 100%;
   max-width: none;
 }
@@ -1128,12 +1119,16 @@ section[aria-label] {
   color: #fff;
 }
 
-.selectorEquipo .selectorTodas {
+.selectorCampo .selectorTodas {
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: 7px;
   background: var(--color-surface-hover);
   color: var(--color-ink-muted);
+}
+
+.selectorRedondo .selectorTodas {
+  border-radius: 50%;
 }
 
 .selectorLista {
@@ -1339,6 +1334,24 @@ section[aria-label] {
   }
 }
 /* ---------- Impacto, limpieza y marcas de origen de los accesos ---------- */
+
+/* Fila de aplicacion en las fichas: icono y nombre a la izquierda; marcas y X a la derecha. */
+.listaFilas li > .filaApp {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.listaFilas li > .filaMarcas {
+  flex-direction: row;
+}
+
+/* Hueco del tamaño de la X cuando no se puede quitar (llega por un equipo): las marcas quedan alineadas. */
+.sinBoton {
+  width: 44px;
+  flex: none;
+}
 
 .filaMarcas {
   display: flex;
