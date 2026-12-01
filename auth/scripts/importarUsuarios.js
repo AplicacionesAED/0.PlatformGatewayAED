@@ -1,18 +1,20 @@
 // Importa al portal las personas ACTIVAS de cada app y les da acceso a las apps donde ya estaban activas, para que nadie pierda
 // acceso el dia del cambio. Solo LEE las bases de las apps (transaccion de solo lectura).
 //
-// Contrasenas: solo de RR.HH. (hrsm), que usa el mismo bcrypt que el portal. Se copia su hash (y si debe cambiarla) a quien no
-// tenga ya contrasena en el portal y no sea de dominio corporativo: asi las ~700 personas de RR.HH. siguen entrando con la suya.
-// Las demas apps no copian contrasenas.
+// Contrasenas: de RR.HH. (hrsm) y de Cartera, que usan el mismo bcrypt que el portal. Se copia su hash (y si debe cambiarla) a
+// quien no tenga ya contrasena en el portal y no sea de dominio corporativo: asi siguen entrando con la suya. Si una persona esta
+// en las dos, vale la primera que se lea (Cartera). Las demas apps no copian contrasenas.
 //
 // Simulacro por defecto: muestra que haria. Con --aplicar escribe en la base del portal (DATABASE_URL), de forma idempotente.
 //
 // Cada app se lee de una variable IMPORT_DB_<APP> con su cadena de conexion (ponerla en el shell, no en un archivo del repo):
 //   IMPORT_DB_SOLICITUDES, IMPORT_DB_CARTERA, IMPORT_DB_HRSM, IMPORT_DB_BASES, IMPORT_DB_COMERCIAL, IMPORT_DB_SIGER
 // Las apps cuya variable falte se omiten. IMPORT_PGSSL=true si esas bases exigen SSL. --apps=hrsm,cartera limita las apps.
+// --correos=a@x.com,b@y.com limita a esas personas (el resto de cada app no se toca).
 //
 //   node scripts/importarUsuarios.js                       # simulacro
 //   node scripts/importarUsuarios.js --apps=hrsm --aplicar # escribe solo RR.HH.
+//   node scripts/importarUsuarios.js --apps=cartera --correos=a@x.com,b@y.com --aplicar
 require('dotenv').config();
 const { Client } = require('pg');
 
@@ -20,8 +22,10 @@ const TODAS = ['solicitudes', 'cartera', 'hrsm', 'bases', 'comercial', 'siger'];
 const filtro = process.argv.find((a) => a.startsWith('--apps='));
 const APPS = filtro ? filtro.slice(7).split(',').map((s) => s.trim()).filter((s) => TODAS.includes(s)) : TODAS;
 const aplicar = process.argv.includes('--aplicar');
+const filtroCorreos = process.argv.find((a) => a.startsWith('--correos='));
+const CORREOS = filtroCorreos ? new Set(filtroCorreos.slice(10).split(',').map((c) => c.trim().toLowerCase()).filter(Boolean)) : null;
 // Apps cuya contrasena se copia (mismo formato bcrypt que el portal) y la columna donde la guardan.
-const CON_HASH = { hrsm: 'hashed_password' };
+const CON_HASH = { hrsm: 'hashed_password', cartera: 'hashed_password' };
 // Apps que administran sus accesos por la API de servicio: sus accesos directos quedan marcados como de la app.
 const CON_SERVICIO = new Set(['hrsm']);
 const esBcrypt = (hash) => typeof hash === 'string' && /^\$2[aby]\$\d{2}\$/.test(hash);
@@ -68,6 +72,7 @@ async function main() {
     for (const { email, nombre, hash, debe } of filas) {
       const correo = normalizarEmail(email);
       if (!correo) continue;
+      if (CORREOS && !CORREOS.has(correo)) continue;
       if (!CORREO_VALIDO.test(correo)) {
         invalidos.push([slug, correo]);
         continue;
@@ -100,7 +105,14 @@ NO se importan ${invalidos.length} correos con formato invalido (corregirlos en 
 
   console.log(`\nPersonas distintas: ${personas.size} (${nuevas.length} nuevas en el portal, ${personas.size - nuevas.length} ya existian)`);
   console.log(`Accesos por revisar: ${totalAccesos}`);
-  console.log(`Conservan su contraseña de RR.HH.: ${conHash.length} (de ellas ${conHash.filter(([, p]) => !p.debe).length} ya la habían cambiado; ${conHash.filter(([, p]) => p.debe).length} tienen una temporal o nunca la recibieron y deberán cambiarla)`);
+  console.log(`Conservan su contraseña de la app: ${conHash.length} (de ellas ${conHash.filter(([, p]) => !p.debe).length} ya la habían cambiado; ${conHash.filter(([, p]) => p.debe).length} tienen una temporal o nunca la recibieron y deberán cambiarla)`);
+  if (CORREOS) {
+    for (const [e] of conHash) console.log(`  - ${e}`);
+    const faltan = [...CORREOS].filter((c) => !personas.has(c));
+    if (faltan.length) console.log(`No están activas en las apps leídas (no se tocan): ${faltan.join(', ')}`);
+    const yaTienen = [...personas.keys()].filter((e) => existentes.get(e)?.password_hash);
+    if (yaTienen.length) console.log(`Ya tienen contraseña en el portal (no se cambia): ${yaTienen.join(', ')}`);
+  }
   console.log(`Nuevas que NO son de dominio corporativo y quedan sin contraseña (usa "Restablecer contraseña" en el portal): ${sinContrasena.length}`);
   for (const e of sinContrasena) console.log(`  - ${e}`);
 
@@ -132,7 +144,7 @@ NO se importan ${invalidos.length} correos con formato invalido (corregirlos en 
       }
     }
   });
-  console.log(`\nListo: ${nuevas.length} personas creadas, ${accesosNuevos} accesos nuevos, ${hashesCopiados} contraseñas de RR.HH. copiadas.`);
+  console.log(`\nListo: ${nuevas.length} personas creadas, ${accesosNuevos} accesos nuevos, ${hashesCopiados} contraseñas copiadas.`);
 }
 
 main()
