@@ -257,14 +257,11 @@
   overscroll-behavior: contain;
 }
 
-/* Encabezado con icono y descripcion: franja suave de marca y la linea de Gradacion aed debajo. */
+/* Encabezado con icono y descripcion: blanco, con el icono sobre un fondo claro (rediseno 2026-12-01). */
 .modalCabeceraRica {
   align-items: flex-start;
   padding: var(--space-lg) var(--space-md) var(--space-md) var(--space-lg);
-  border-bottom: 0;
-  background:
-    var(--gradient-aed) bottom / 100% 3px no-repeat,
-    linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 9%, white), #fff 75%);
+  background: #fff;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
@@ -272,17 +269,16 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
-  background: var(--color-brand-deep);
-  color: #fff;
-  box-shadow: 0 8px 18px -8px var(--color-brand-deep);
+  background: color-mix(in srgb, var(--color-primary) 9%, white);
+  color: var(--color-primary);
 }
 
 .modalIconoPeligro {
-  background: var(--color-danger-ink);
-  box-shadow: 0 8px 18px -8px var(--color-danger-ink);
+  background: #fef3f2;
+  color: #b42318;
 }
 
 .modalTitulos {
@@ -377,8 +373,8 @@
 }
 
 .modalCabecera h2 {
-  font-size: var(--text-headline-size);
-  font-weight: var(--text-headline-weight);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .modalContenido {
