@@ -2,7 +2,6 @@
 
 .raiz {
   position: relative;
-  margin-left: var(--space-md);
 }
 
 .boton {
@@ -10,11 +9,12 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 0 10px 0 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: #fff;
-  color: var(--color-ink);
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-ink-muted);
+  text-align: left;
   font-size: var(--text-data-size);
   font-weight: 600;
   cursor: pointer;
@@ -27,19 +27,29 @@
 }
 
 .avatar {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--color-brand-deep);
   color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.quienBoton {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .nombre {
-  max-width: 160px;
+  color: var(--color-ink);
+  font-weight: 600;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -93,8 +103,18 @@
   background: var(--color-surface-hover);
 }
 
-@media (max-width: 480px) {
-  .nombre {
+.rol {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 760px) {
+  .quienBoton {
     display: none;
   }
 

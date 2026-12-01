@@ -1,19 +1,72 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, FileSpreadsheet, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AppWindow, ChevronLeft, ChevronRight, FileSpreadsheet, UserRoundX, UsersRound, X } from 'lucide-react';
 import { api } from '../api/client.js';
 import { nombrePropio } from '../nombrePropio.js';
 import { Aviso, BotonIcono, Button, Cargando } from '../components/ui.jsx';
-import AlertasSeguridad, { BotonAlertas } from './AlertasSeguridad.jsx';
+import AlertasSeguridad from './AlertasSeguridad.jsx';
 import BuscarPersona from './BuscarPersona.jsx';
 import { ACCIONES, describir } from './auditoriaTexto.js';
 import { exportarAuditoria } from './exportarAuditoria.js';
 import { useAbrirPersona, useDatos } from './datos.jsx';
-import { Avatar, tonoAccion } from './colores.jsx';
-import { formatoFecha } from './useCarga.js';
+import { tonoAccion } from './colores.jsx';
 import s from './Admin.module.css';
 
 const LIMITE = 50;
+
+// "Hoy" / "Ayer" / "24 nov 2026" y, aparte, la hora (en hora de Colombia).
+const ZONA = 'America/Bogota';
+const diaDe = (fecha) => fecha.toLocaleDateString('en-CA', { timeZone: ZONA });
+function cuando(valor) {
+  const fecha = new Date(valor);
+  const hoy = new Date();
+  const ayer = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const dia =
+    diaDe(fecha) === diaDe(hoy)
+      ? 'Hoy'
+      : diaDe(fecha) === diaDe(ayer)
+        ? 'Ayer'
+        : fecha.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: ZONA });
+  return { dia, hora: fecha.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: ZONA }) };
+}
+
+// Lo que conviene revisar de las cuentas: cada aviso lleva a la lista donde se atiende.
+function QueAtender() {
+  const ix = useDatos();
+  if (!ix.datos) return null;
+  const activas = ix.datos.usuarios.filter((u) => u.activo);
+  const nunca = activas.filter((u) => !u.ultimoLogin).length;
+  const sinApps = activas.filter((u) => ix.appsDe(u).length === 0).length;
+  const sinEquipo = activas.filter((u) => u.equipos.length === 0).length;
+  const avisos = [
+    nunca && [UserRoundX, `${nunca} ${nunca === 1 ? 'persona nunca ha entrado' : 'personas nunca han entrado'}`, 'Tienen cuenta activa y ningún ingreso', '/admin/personas?filtro=nunca'],
+    sinApps && [AppWindow, `${sinApps} ${sinApps === 1 ? 'persona' : 'personas'} sin aplicaciones`, 'Tienen cuenta activa pero no entran a nada', '/admin/personas?filtro=sinApps'],
+    sinEquipo && [UsersRound, `${sinEquipo} ${sinEquipo === 1 ? 'persona' : 'personas'} sin equipo`, 'Solo tienen accesos dados a mano', '/admin/equipos'],
+  ].filter(Boolean);
+
+  return (
+    <section className={`${s.tarjeta} ${s.tarjetaPanel}`} aria-label="Qué atender">
+      <div className={s.panelCabeza}>
+        <h2 className={s.tarjetaTitulo}>Qué atender</h2>
+        <span className={`${s.pildora} ${avisos.length ? s.pildoraAviso : s.pildoraOk}`}>
+          {avisos.length ? `${avisos.length} ${avisos.length === 1 ? 'aviso' : 'avisos'}` : 'Todo en orden'}
+        </span>
+      </div>
+      {avisos.map(([Icono, titulo, detalle, to]) => (
+        <Link key={to} to={to} className={s.aviso}>
+          <span className={s.avisoIcono} aria-hidden="true">
+            <Icono size={16} strokeWidth={1.8} />
+          </span>
+          <span className={s.avisoTexto}>
+            <strong>{titulo}</strong>
+            <span className={s.sub}>{detalle}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" className={s.filaEquipoFlecha} />
+        </Link>
+      ))}
+    </section>
+  );
+}
 
 // Los filtros viven en la URL (?accion=&usuario=&desde=&hasta=): la ficha de persona enlaza aqui con su filtro puesto.
 export default function AuditoriaTab({ alertas }) {
@@ -28,7 +81,6 @@ export default function AuditoriaTab({ alertas }) {
   const [estado, setEstado] = useState({ filas: [], total: 0, cargando: true, error: null });
   const [exportando, setExportando] = useState(null); // null | texto de progreso
   const [errorExportar, setErrorExportar] = useState(null);
-  const [verAlertas, setVerAlertas] = useState(false);
 
   // Desde las alertas: reemplaza todos los filtros por los de la alerta.
   const filtrarAlerta = (filtros) => {
@@ -80,8 +132,22 @@ export default function AuditoriaTab({ alertas }) {
   const hayFiltros = accion || usuario || desde || hasta;
 
   return (
-    <section aria-label="Auditoría">
-      <div className={s.filtrosAuditoria}>
+    <>
+      <div className={s.paneles}>
+        <QueAtender />
+        <AlertasSeguridad alertas={alertas} onFiltrar={filtrarAlerta} />
+      </div>
+
+    <section aria-label="Registro de auditoría" className={s.tarjeta}>
+      <div className={s.tarjetaCabeza}>
+        <div>
+          <h2 className={s.tarjetaTitulo}>Registro</h2>
+          <p className={s.tarjetaSub}>{usuario ? 'Lo que hizo la persona y lo que se hizo sobre ella (su cuenta, sus accesos y sus equipos).' : 'Cambios de administración e inicios de sesión.'}</p>
+        </div>
+        <Button variante="secundario" icono={FileSpreadsheet} onClick={exportar} disabled={Boolean(exportando) || estado.total === 0}>
+          {exportando ?? 'Exportar a Excel'}
+        </Button>
+      <div className={`${s.filtrosAuditoria} ${s.filaCompleta}`}>
         <label className={s.filtro}>
           <span>Acción</span>
           <select value={accion} onChange={(e) => fijar('accion', e.target.value)}>
@@ -115,21 +181,8 @@ export default function AuditoriaTab({ alertas }) {
           </Button>
         )}
       </div>
-
-      <div className={s.barraHerramientas}>
-        <p className={s.sub}>{usuario ? 'Lo que hizo la persona y lo que se hizo sobre ella (su cuenta, sus accesos y sus equipos).' : 'Cambios de administración e inicios de sesión.'}</p>
-        <div className={s.paginacion}>
-          <BotonAlertas alertas={alertas} abierto={verAlertas} onClick={() => setVerAlertas((v) => !v)} />
-          <Button variante="secundario" icono={FileSpreadsheet} onClick={exportar} disabled={Boolean(exportando) || estado.total === 0}>
-            {exportando ?? 'Exportar a Excel'}
-          </Button>
-          <span aria-live="polite">{desdeN}–{hastaN} de {estado.total}</span>
-          <Button variante="secundario" icono={ChevronLeft} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - LIMITE))} aria-label="Página anterior" />
-          <Button variante="secundario" icono={ChevronRight} disabled={hastaN >= estado.total} onClick={() => setOffset(offset + LIMITE)} aria-label="Página siguiente" />
-        </div>
       </div>
 
-      {verAlertas && <AlertasSeguridad alertas={alertas} onFiltrar={filtrarAlerta} />}
       {estado.error && <Aviso>{estado.error}</Aviso>}
       {errorExportar && <Aviso>{errorExportar}</Aviso>}
       {estado.cargando && estado.filas.length === 0 ? (
@@ -139,25 +192,26 @@ export default function AuditoriaTab({ alertas }) {
           <table className={s.tabla}>
             <thead>
               <tr>
-                <th scope="col">Fecha</th>
+                <th scope="col">Cuándo</th>
                 <th scope="col">Quién</th>
                 <th scope="col">Acción</th>
                 <th scope="col">Detalle</th>
               </tr>
             </thead>
             <tbody>
-              {estado.filas.map((f) => (
+              {estado.filas.map((f) => {
+                const c = cuando(f.creado_en);
+                return (
                 <tr key={f.id}>
-                  <td className={s.nowrap}>{formatoFecha(f.creado_en)}</td>
+                  <td className={s.nowrap}>
+                    <span className={s.cuandoDia}>{c.dia}</span>
+                    <span className={s.sub}>{c.hora}</span>
+                  </td>
                   <td>
                     {f.actor ? (
-                      <div className={s.personaCelda}>
-                        <Avatar nombre={nombrePropio(f.actor.nombre)} />
-                        <span>
-                          <button type="button" className={s.nombreBoton} onClick={() => abrirPersona(f.actor_id)}>{nombrePropio(f.actor.nombre)}</button>
-                          <span className={s.sub}>{f.actor.email}</span>
-                        </span>
-                      </div>
+                      <button type="button" className={s.nombreBoton} title={f.actor.email} onClick={() => abrirPersona(f.actor_id)}>
+                        {nombrePropio(f.actor.nombre)}
+                      </button>
                     ) : (
                       <span className={s.sub}>—</span>
                     )}
@@ -170,12 +224,26 @@ export default function AuditoriaTab({ alertas }) {
                     {f.ip ? <span className={s.sub}>IP {f.ip}</span> : null}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           {estado.filas.length === 0 && <p className={s.vacio}>No hay registros.</p>}
         </div>
       )}
+
+      {estado.total > 0 && (
+        <nav className={s.tarjetaPie} aria-label="Páginas del registro">
+          <span aria-live="polite">
+            Mostrando {desdeN}–{hastaN} de {estado.total} {estado.total === 1 ? 'registro' : 'registros'}
+          </span>
+          <div className={s.paginas}>
+            <Button variante="secundario" icono={ChevronLeft} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - LIMITE))} aria-label="Página anterior" />
+            <Button variante="secundario" icono={ChevronRight} disabled={hastaN >= estado.total} onClick={() => setOffset(offset + LIMITE)} aria-label="Página siguiente" />
+          </div>
+        </nav>
+      )}
     </section>
+    </>
   );
 }

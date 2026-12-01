@@ -42,7 +42,10 @@ export default function MenuUsuario({ usuario }) {
         <span className={s.avatar} aria-hidden="true">
           {iniciales(usuario.nombre)}
         </span>
-        <span className={s.nombre}>{usuario.nombre}</span>
+        <span className={s.quienBoton}>
+          <span className={s.nombre}>{usuario.nombre}</span>
+          <span className={s.rol}>{usuario.esAdmin ? 'Administrador' : usuario.email}</span>
+        </span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
 

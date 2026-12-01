@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Clock, History, Lock, Search } from 'lucide-react';
+import { ChevronRight, History, Lock, Search } from 'lucide-react';
 import { APPS } from './apps.js';
 import { AUTH_ACTIVA, useAuth } from './auth/AuthContext.jsx';
-import MenuUsuario from './auth/MenuUsuario.jsx';
+import { useAlertas } from './alertas.js';
+import Encabezado, { AccionEncabezado } from './Encabezado.jsx';
 import styles from './App.module.css';
-
-const BASE = import.meta.env.BASE_URL;
-
-const PROYECTOS = [
-  { nombre: 'OLIV Cartagena', logo: `${BASE}proyectos/logo-oliv.webp` },
-  { nombre: 'ALMAR Matimba', logo: `${BASE}proyectos/logo-almar.webp` },
-  { nombre: 'Baía Kristal Cartagena', logo: `${BASE}proyectos/logo-baia-kristal.webp` },
-];
 
 const CLAVE_RECIENTES = 'aed-portal-recientes';
 
@@ -88,14 +81,7 @@ function useSalud(apps) {
   return salud;
 }
 
-function Insignia({ disponible, estado }) {
-  if (!disponible) {
-    return (
-      <span className={`${styles.badge} ${styles.badgeSoon}`}>
-        <Clock size={12} strokeWidth={2.2} /> En desarrollo
-      </span>
-    );
-  }
+function Insignia({ estado }) {
   if (estado === 'caida') {
     return (
       <span className={`${styles.badge} ${styles.badgeDown}`}>
@@ -126,32 +112,22 @@ function AppCard({ app, indice, estado }) {
 
   const contenido = (
     <>
-      <div className={styles.cardMedia} aria-hidden="true">
-        <span className={styles.icon}>
-          <Icono size={26} strokeWidth={1.7} />
+      <div className={styles.cardHead}>
+        <span className={styles.icon} aria-hidden="true">
+          <Icono size={20} strokeWidth={1.9} />
         </span>
-        <span className={styles.area}>{app.area}</span>
-        <Insignia disponible={disponible} estado={estado} />
+        <span className={styles.cardNombre}>
+          <h3 className={styles.cardTitle}>{app.nombre}</h3>
+          <span className={styles.area}>{app.area}</span>
+        </span>
+        {disponible && !bloqueada && <ChevronRight size={18} strokeWidth={2} className={styles.arrow} aria-hidden="true" />}
+        {bloqueada && <Lock size={16} strokeWidth={2.2} className={styles.arrow} aria-label="Acceso bloqueado" />}
+        {!disponible && <span className={styles.proximamente}>Próximamente</span>}
       </div>
-      <div className={styles.cardBody}>
-        <h3 className={styles.cardTitle}>{app.nombre}</h3>
-        <p className={styles.cardText}>{app.descripcion}</p>
-      </div>
-      <div className={styles.cardFoot}>
-        {bloqueada ? (
-          <>
-            <span>Acceso bloqueado</span>
-            <Lock size={15} strokeWidth={2.2} aria-hidden="true" />
-          </>
-        ) : disponible ? (
-          <>
-            <span>Abrir aplicación</span>
-            <ArrowRight size={16} strokeWidth={2.2} className={styles.arrow} aria-hidden="true" />
-          </>
-        ) : (
-          <span>En preparación</span>
-        )}
-      </div>
+      <p className={styles.cardText}>{app.descripcion}</p>
+      {disponible && (
+        <div className={styles.cardFoot}>{bloqueada ? <span className={styles.bloqueada}>Acceso bloqueado</span> : <Insignia estado={estado} />}</div>
+      )}
     </>
   );
 
@@ -180,11 +156,13 @@ function AppCard({ app, indice, estado }) {
 function Seccion({ titulo, apps, salud }) {
   if (apps.length === 0) return null;
   return (
-    <section className={styles.section}>
-      <div className={styles.sectionHead}>
-        <h2 className={styles.sectionTitle}>{titulo}</h2>
-        <span className={styles.count}>{apps.length}</span>
-      </div>
+    <section className={styles.section} aria-label={titulo ?? 'Disponibles'}>
+      {titulo && (
+        <div className={styles.sectionHead}>
+          <h2 className={styles.sectionTitle}>{titulo}</h2>
+          <span className={styles.count}>{apps.length}</span>
+        </div>
+      )}
       <div className={styles.grid}>
         {apps.map((app, i) => (
           <AppCard key={app.id} app={app} indice={i} estado={salud[app.id]} />
@@ -194,8 +172,8 @@ function Seccion({ titulo, apps, salud }) {
   );
 }
 
-// Encabezado blanco (logo, buscador y cuenta) y, debajo, el saludo con el numero de aplicaciones de la persona.
-function Hero({ apps, usuario, busqueda, setBusqueda, alEnter, inputRef }) {
+// Saludo con la fecha y el numero de aplicaciones de la persona; a su derecha va el filtro de areas.
+function Saludo({ apps, usuario }) {
   const ahora = useAhora();
   const fecha = ahora.toLocaleDateString('es-CO', {
     weekday: 'long',
@@ -207,40 +185,11 @@ function Hero({ apps, usuario, busqueda, setBusqueda, alEnter, inputRef }) {
   const nombre = usuario?.nombre?.split(' ')[0];
 
   return (
-    <div className={styles.top}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <img className={styles.logo} src={`${BASE}aed-logo.png`} alt="AED" />
-          <span className={styles.divider} aria-hidden="true" />
-          <span className={styles.product}>Plataforma</span>
-          <label className={styles.search}>
-            <Search size={16} strokeWidth={2} aria-hidden="true" />
-            <input
-              ref={inputRef}
-              type="search"
-              placeholder="Buscar aplicación…"
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && alEnter()}
-              aria-label="Buscar aplicación"
-              aria-keyshortcuts="/"
-            />
-            <kbd className={styles.kbd} aria-hidden="true">
-              /
-            </kbd>
-          </label>
-          {usuario && <MenuUsuario usuario={usuario} />}
-        </div>
-      </header>
-
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <h1 className={styles.title}>{nombre ? `${saludo(ahora)}, ${nombre}` : saludo(ahora)}</h1>
-          <p className={styles.lead}>
-            <span className={styles.fecha}>{fecha}</span> · {usuario ? 'Tienes' : 'Hay'} {totalDisponibles} {totalDisponibles === 1 ? 'aplicación' : 'aplicaciones'}
-          </p>
-        </div>
-      </section>
+    <div>
+      <h1 className={styles.title}>{nombre ? `${saludo(ahora)}, ${nombre}` : saludo(ahora)}</h1>
+      <p className={styles.lead}>
+        <span className={styles.fecha}>{fecha}</span> · {usuario ? 'Tienes' : 'Hay'} {totalDisponibles} {totalDisponibles === 1 ? 'aplicación' : 'aplicaciones'}
+      </p>
     </div>
   );
 }
@@ -262,6 +211,7 @@ export default function App() {
       .filter(Boolean),
   );
   const salud = useSalud(apps);
+  const alertas = useAlertas(Boolean(usuario?.esAdmin));
   const inputRef = useRef(null);
 
   // "/" enfoca la búsqueda desde cualquier parte de la página.
@@ -299,9 +249,48 @@ export default function App() {
 
   return (
     <>
-      <Hero apps={apps} usuario={usuario} busqueda={busqueda} setBusqueda={setBusqueda} alEnter={abrirPrimera} inputRef={inputRef} />
+      <Encabezado
+        usuario={usuario}
+        alertas={alertas}
+        accion={usuario?.esAdmin && <AccionEncabezado to="/admin">Administración</AccionEncabezado>}
+        centro={
+          <label className={styles.search}>
+            <Search size={16} strokeWidth={2} aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="search"
+              placeholder="Buscar aplicación…"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && abrirPrimera()}
+              aria-label="Buscar aplicación"
+              aria-keyshortcuts="/"
+            />
+            <kbd className={styles.kbd} aria-hidden="true">
+              /
+            </kbd>
+          </label>
+        }
+      />
 
       <main className={styles.main}>
+        <div className={styles.cabeceraPagina}>
+          <Saludo apps={apps} usuario={usuario} />
+          <div className={styles.filters} role="group" aria-label="Filtrar por área">
+            {['Todas', ...areas].map((a) => (
+              <button
+                key={a}
+                type="button"
+                className={`${styles.chip} ${area === a ? styles.chipOn : ''}`}
+                aria-pressed={area === a}
+                onClick={() => setArea(a)}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {recientes.length > 0 && (
           <nav className={styles.recientes} aria-label="Usadas recientemente">
             <span className={styles.recientesTitulo}>
@@ -327,20 +316,6 @@ export default function App() {
           </nav>
         )}
 
-        <div className={styles.filters} role="group" aria-label="Filtrar por área">
-          {['Todas', ...areas].map((a) => (
-            <button
-              key={a}
-              type="button"
-              className={`${styles.chip} ${area === a ? styles.chipOn : ''}`}
-              aria-pressed={area === a}
-              onClick={() => setArea(a)}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-
         {AUTH_ACTIVA && !apps.some((a) => a.estado === 'disponible') && (
           <p className={styles.sinApps} role="status">
             Todavía no tienes aplicaciones asignadas. Pide acceso a TI y aparecerán aquí.
@@ -351,34 +326,12 @@ export default function App() {
           <p className={styles.empty}>No hay aplicaciones que coincidan con la búsqueda.</p>
         ) : (
           <>
-            <Seccion titulo="Disponibles" apps={disponibles} salud={salud} />
+            <Seccion apps={disponibles} salud={salud} />
             <Seccion titulo="En desarrollo" apps={proximamente} salud={salud} />
           </>
         )}
       </main>
 
-      <section className={styles.proyectos} aria-labelledby="titulo-proyectos">
-        <div className={styles.proyectosInner}>
-          <div className={styles.proyectosText}>
-            <span className={styles.eyebrow}>Proyectos AED</span>
-            <h2 id="titulo-proyectos" className={styles.proyectosTitulo}>
-              El software que acompaña cada proyecto.
-            </h2>
-          </div>
-          <ul className={styles.logos}>
-            {PROYECTOS.map((p) => (
-              <li key={p.nombre}>
-                <img src={p.logo} alt={p.nombre} loading="lazy" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} AED</span>
-        <span>Plataforma AED</span>
-      </footer>
     </>
   );
 }

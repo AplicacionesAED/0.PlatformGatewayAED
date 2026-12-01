@@ -1,0 +1,105 @@
+/* Encabezado blanco comun de la portada y la administracion (rediseno 2026-12-01). */
+
+.encabezado {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 10px 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* El logo va a color: el encabezado es blanco. */
+.logo {
+  height: 26px;
+  width: auto;
+}
+
+.divisor {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border-strong);
+}
+
+.producto {
+  font-size: var(--text-label-size);
+  font-weight: var(--text-label-weight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+}
+
+.centro {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.accion {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.accion:hover {
+  background: var(--color-surface-hover);
+}
+
+.campana {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink-secondary);
+}
+
+.campana:hover {
+  background: var(--color-surface-hover);
+}
+
+.punto {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d92d20;
+}
+
+@media (max-width: 760px) {
+  .producto,
+  .divisor,
+  .accion {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .encabezado {
+    padding-inline: 16px;
+    gap: 10px;
+  }
+}

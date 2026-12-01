@@ -67,8 +67,8 @@ export default function LoginPage() {
       titulo="Iniciar sesión"
       subtitulo={
         appDestino
-          ? `Para abrir ${appDestino.nombre}, entra con tu cuenta de AED o con tu correo y contraseña.`
-          : 'Entra con tu cuenta de AED o con tu correo y contraseña.'
+          ? `Para abrir ${appDestino.nombre}, entra con tu cuenta de AED.`
+          : 'Entra con tu cuenta de AED.'
       }
     >
       {errorMicrosoft && <Aviso>{errorMicrosoft}</Aviso>}
@@ -76,7 +76,7 @@ export default function LoginPage() {
       <a className={s.microsoft} href={api.urlMicrosoft(destino)}>
         <LogoMicrosoft /> Entrar con Microsoft
       </a>
-      <p className={s.nota}>Si tienes correo de AED, usa siempre esta opción.</p>
+      <p className={s.nota}>Si tu correo es de AED, usa siempre esta opción.</p>
 
       <div className={s.separador} role="separator">
         <span>o con correo y contraseña</span>
@@ -115,6 +115,7 @@ export default function LoginPage() {
           {enviando ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>
+      <p className={s.ayuda}>¿No puedes entrar? Pide acceso al equipo de Transformación Digital.</p>
     </AuthLayout>
   );
 }

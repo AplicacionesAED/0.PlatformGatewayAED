@@ -1,52 +1,22 @@
 /* Landing de la Plataforma AED: portafolio de productos. Hero de marca (azul marino con retícula de plano y brillos
    del degradado aed), filtro por área y tarjetas con acento propio por aplicación (--acento). Tokens de tokens.css. */
 
-/* ---------- Cabecera + saludo (rediseno 2026-12-01) ---------- */
+/* ---------- Saludo y buscador (rediseno 2026-12-01; el encabezado esta en Encabezado.module.css) ---------- */
 
-.top {
-  background: var(--color-bg);
-}
-
-.header {
-  background: #fff;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.headerInner,
-.heroInner,
-.main,
-.footer {
+.main {
   width: 100%;
   max-width: 1240px;
   margin-inline: auto;
-  padding-inline: var(--space-lg);
+  padding-inline: 28px;
 }
 
-.headerInner {
-  min-height: 64px;
+/* Saludo a la izquierda y filtro de areas a la derecha. */
+.cabeceraPagina {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: flex-end;
   gap: var(--space-md);
-}
-
-/* El logo va a color: el encabezado es blanco. */
-.logo {
-  height: 26px;
-  width: auto;
-}
-
-.divider {
-  width: 1px;
-  height: 20px;
-  background: var(--color-border-strong);
-}
-
-.product {
-  font-size: var(--text-label-size);
-  font-weight: var(--text-label-weight);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-secondary);
+  flex-wrap: wrap;
 }
 
 .search {
@@ -56,7 +26,6 @@
   flex: 0 1 340px;
   min-width: 0;
   height: 40px;
-  margin-inline: auto;
   padding: 0 12px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
@@ -88,10 +57,6 @@
   color: var(--color-ink-muted);
 }
 
-.hero {
-  padding-top: 28px;
-}
-
 .title {
   margin: 0;
   font-size: 1.625rem;
@@ -111,17 +76,6 @@
 }
 
 .fecha::first-letter {
-  text-transform: uppercase;
-}
-
-/* Rotulo pequeno sobre el titulo de la franja de proyectos. */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--text-label-size);
-  font-weight: var(--text-label-weight);
-  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -180,7 +134,7 @@
 
 .main {
   flex: 1;
-  padding-block: 20px 72px;
+  padding-block: 28px 72px;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -189,7 +143,6 @@
 .filters {
   display: inline-flex;
   flex-wrap: wrap;
-  align-self: flex-start;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-md);
@@ -227,48 +180,47 @@
 
 .sectionHead {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: var(--space-sm);
 }
 
 .sectionTitle {
-  font-size: var(--text-headline-size);
-  font-weight: var(--text-headline-weight);
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--color-ink);
 }
 
 .count {
-  min-width: 24px;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sunken);
-  color: var(--color-ink-secondary);
-  font-size: var(--text-label-size);
-  font-weight: 600;
-  text-align: center;
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-md);
 }
 
-/* ---------- Tarjeta de producto ---------- */
+/* ---------- Tarjeta de producto: icono, nombre y area arriba; descripcion; estado al pie ---------- */
 
 .card {
   --acento: var(--color-primary);
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 14px;
+  min-height: 190px;
+  padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: #fff;
+  color: inherit;
+  text-decoration: none;
   animation: entrada 420ms var(--ease-standard) both;
   animation-delay: calc(var(--i, 0) * 45ms);
   transition:
-    transform var(--duration-standard) var(--ease-standard),
     box-shadow var(--duration-standard) var(--ease-standard),
     border-color var(--duration-standard) var(--ease-standard);
 }
@@ -289,10 +241,10 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--acento) 12%, transparent), transparent 65%);
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--acento) 8%, transparent), transparent 65%);
   transition: opacity var(--duration-standard) var(--ease-standard);
 }
 
@@ -301,29 +253,24 @@
 }
 
 .cardLive:hover {
-  transform: translateY(-2px);
   border-color: var(--color-border-strong);
   box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
 }
 
-/* Franja superior con el color de la app y una trama de puntos. */
-.cardMedia {
-  position: relative;
+.cardLive:focus-visible {
+  outline-offset: 3px;
+}
+
+.cardHead {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  min-height: 96px;
-  padding: var(--space-md);
-  /* Sin trama ni degradado (rediseno 2026-12-01): la identidad la da el icono de color. */
-  background: #fff;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .icon {
-  position: absolute;
-  top: var(--space-md);
-  left: var(--space-md);
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 10px;
@@ -331,35 +278,72 @@
   color: #fff;
 }
 
-.area {
-  position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  font-size: var(--text-label-size);
+.cardNombre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardTitle {
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--acento) 72%, var(--color-ink));
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.area {
+  font-size: var(--text-data-size);
+  color: var(--color-ink-muted);
+}
+
+.arrow {
+  flex-shrink: 0;
+  margin-top: 10px;
+  color: var(--color-ink-muted);
+  transition: transform var(--duration-standard) var(--ease-standard);
+}
+
+.cardLive:hover .arrow {
+  transform: translateX(3px);
+}
+
+.proximamente {
+  flex-shrink: 0;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cardText {
+  flex: 1;
+  color: var(--color-ink-secondary);
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-data-size);
+  font-weight: 500;
+}
+
+.bloqueada {
+  color: var(--color-ink-muted);
 }
 
 .badge {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: var(--text-label-size);
-  font-weight: 600;
-  background: #fff;
+  gap: 8px;
 }
 
 .badgeLive {
   color: var(--color-success-ink);
-}
-
-.badgeSoon {
-  color: var(--color-warning-ink);
 }
 
 .badgeDown {
@@ -370,7 +354,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #16a34a;
+  background: #12b76a;
 }
 
 .badgeDown .dot {
@@ -383,58 +367,11 @@
 
 @keyframes pulso {
   0% {
-    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+    box-shadow: 0 0 0 0 rgba(18, 183, 106, 0.5);
   }
   100% {
-    box-shadow: 0 0 0 7px rgba(22, 163, 74, 0);
+    box-shadow: 0 0 0 7px rgba(18, 183, 106, 0);
   }
-}
-
-.cardBody {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--space-lg) var(--space-lg) var(--space-md);
-}
-
-.cardTitle {
-  font-size: 1.125rem;
-  font-weight: 650;
-  line-height: 1.25;
-  color: var(--color-ink);
-}
-
-.cardText {
-  font-size: var(--text-body-size);
-  color: var(--color-ink-muted);
-}
-
-.cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px var(--space-lg);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-data-size);
-  font-weight: 600;
-  color: var(--color-ink-muted);
-}
-
-.cardLive .cardFoot {
-  color: color-mix(in srgb, var(--acento) 80%, var(--color-ink));
-}
-
-.arrow {
-  transition: transform var(--duration-standard) var(--ease-standard);
-}
-
-.cardLive:hover .arrow {
-  transform: translateX(4px);
-}
-
-.cardLive:focus-visible {
-  outline-offset: 3px;
 }
 
 /* En desarrollo / bloqueada: se ve, pero apagada. */
@@ -443,12 +380,8 @@
   background: var(--color-surface);
 }
 
-.cardOff .cardMedia {
-  filter: saturate(0.35);
-  opacity: 0.8;
-}
-
-.cardOff .cardTitle {
+.cardOff .icon {
+  background: var(--color-surface-hover);
   color: var(--color-ink-secondary);
 }
 
@@ -460,110 +393,17 @@
   color: var(--color-ink-muted);
 }
 
-/* ---------- Proyectos AED ---------- */
-
-.proyectos {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-brand-deep);
-  color: #fff;
-}
-
-.proyectos::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(480px 260px at 100% 0%, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%),
-    linear-gradient(color-mix(in srgb, #fff 6%, transparent) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(90deg, color-mix(in srgb, #fff 6%, transparent) 1px, transparent 1px) 0 0 / 56px 56px;
-}
-
-.proyectosInner {
-  position: relative;
-  width: 100%;
-  max-width: 1240px;
-  margin-inline: auto;
-  padding: 56px var(--space-lg);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xl) var(--space-2xl);
-}
-
-.proyectosText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  max-width: 380px;
-}
-
-.proyectosTitulo {
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.logos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xl) 56px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.logos img {
-  height: 64px;
-  width: auto;
-  opacity: 0.85;
-  transition:
-    opacity var(--duration-standard) var(--ease-standard),
-    transform var(--duration-standard) var(--ease-standard);
-}
-
-.logos li:hover img {
-  opacity: 1;
-  transform: translateY(-2px);
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding-block: var(--space-lg);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-data-size);
-  color: var(--color-ink-muted);
-}
-
 /* ---------- Responsive ---------- */
 
 @media (max-width: 640px) {
-  .product,
-  .divider,
   .kbd {
     display: none;
   }
 }
 
 @media (max-width: 480px) {
-  .headerInner,
-  .heroInner,
-  .main,
-  .footer {
+  .main {
     padding-inline: 16px;
-  }
-
-  .proyectosInner {
-    padding-inline: 16px;
-  }
-
-  .logos img {
-    height: 48px;
   }
 
   .grid {

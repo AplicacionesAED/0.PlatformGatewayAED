@@ -1,8 +1,6 @@
 // Color de identidad de cada cosa en la administracion: las apps usan el mismo acento e icono que su tarjeta del portal
 // (apps.js); equipos y personas reciben un color fijo de la paleta de marca segun su id, asi siempre se ven iguales.
-import { createAvatar } from '@dicebear/core';
-import * as initials from '@dicebear/initials';
-import { AppWindow } from 'lucide-react';
+import { AppWindow, Users } from 'lucide-react';
 import { APPS } from '../apps.js';
 import s from './Admin.module.css';
 
@@ -33,26 +31,11 @@ export function tonoAccion(accion) {
   return 'neutro';
 }
 
-// Avatar de persona: iniciales de DiceBear (estilo "initials") con la paleta aed y fondo en degradado. Se genera en el
-// navegador, sin llamadas externas, y siempre da lo mismo para el mismo nombre. Va como imagen (data URI) para que los
-// degradados de varios avatares en la misma pagina no compartan ids.
-const FONDOS_AVATAR = ['232bed', '0f8f8a', '20a7a1', '0b2d4d', '22e76a'];
-const cacheAvatar = new Map();
-
-function uriAvatar(nombre) {
-  if (!cacheAvatar.has(nombre)) {
-    cacheAvatar.set(
-      nombre,
-      createAvatar(initials, { seed: nombre, backgroundColor: FONDOS_AVATAR, backgroundType: ['gradientLinear'], fontWeight: 600, fontSize: 42 }).toDataUri()
-    );
-  }
-  return cacheAvatar.get(nombre);
-}
-
-export function Avatar({ nombre, grande = false }) {
+// Avatar de persona: sus iniciales sobre un circulo claro (rediseno 2026-12-01). `apagado` para personas inactivas.
+export function Avatar({ nombre, grande = false, apagado = false }) {
   return (
-    <span className={`${s.avatar} ${grande ? s.avatarGrande : ''}`} aria-hidden="true">
-      <img src={uriAvatar(nombre)} alt="" />
+    <span className={`${s.avatar} ${grande ? s.avatarGrande : ''} ${apagado ? s.avatarApagado : ''}`} aria-hidden="true">
+      {iniciales(nombre)}
     </span>
   );
 }
@@ -66,21 +49,30 @@ export function IconoApp({ app, tam = 18 }) {
   );
 }
 
-// Un equipo se reconoce por sus iniciales sobre su color (no un icono generico igual para todos).
+// Un equipo: icono de personas en un circulo de su color (cada equipo tiene un color fijo).
 export function IconoEquipo({ equipo, grande = false }) {
   return (
     <span className={`${s.iconoApp} ${s.iconoEquipo} ${grande ? s.iconoEquipoGrande : ''}`} style={{ '--c': colorDe(equipo.id) }} aria-hidden="true">
-      {iniciales(equipo.nombre)}
+      <Users size={grande ? 26 : 20} strokeWidth={2} />
+    </span>
+  );
+}
+
+// Circulito de un equipo para filas compactas: el nombre va en el tooltip y para lectores.
+export function MiniEquipo({ equipo, tam = 28 }) {
+  return (
+    <span className={s.miniEquipo} style={{ '--c': colorDe(equipo.id), '--tam': `${tam}px` }} title={`Equipo ${equipo.nombre}`} role="img" aria-label={`Equipo ${equipo.nombre}`}>
+      <Users size={Math.round(tam * 0.55)} strokeWidth={2} aria-hidden="true" />
     </span>
   );
 }
 
 // Cuadrito de una app para filas compactas: solo el icono en su color; el nombre va en el tooltip y para lectores.
-export function MiniApp({ app }) {
+export function MiniApp({ app, tam = 28 }) {
   const Icono = iconoApp(app);
   return (
-    <span className={s.miniApp} style={{ '--c': colorApp(app) }} title={app.nombre} role="img" aria-label={app.nombre}>
-      <Icono size={13} strokeWidth={2.4} aria-hidden="true" />
+    <span className={s.miniApp} style={{ '--c': colorApp(app), '--tam': `${tam}px` }} title={app.nombre} role="img" aria-label={app.nombre}>
+      <Icono size={Math.round(tam * 0.55)} strokeWidth={2} aria-hidden="true" />
     </span>
   );
 }

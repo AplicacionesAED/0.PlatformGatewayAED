@@ -2,29 +2,36 @@ import { APPS } from '../apps.js';
 import { FOTOS } from '../fotos.js';
 import s from './Auth.module.css';
 
-// Marco comun del login y del cambio de contraseña: panel de marca (foto bajo velo azul marino, frase e iconos de las
-// aplicaciones) y tarjeta del formulario.
+// Marco comun del login y del cambio de contraseña: panel de marca (foto bajo velo azul marino, frase y las aplicaciones
+// disponibles con su icono y area) y tarjeta del formulario.
 export default function AuthLayout({ titulo, subtitulo, children }) {
   return (
     <main className={s.pagina}>
       <aside className={s.marca} aria-hidden="true">
         <img className={s.fondo} src={FOTOS[0].src} alt="" />
         <div className={s.marcaContenido}>
-          <img className={s.logo} src={`${import.meta.env.BASE_URL}aed-logo.png`} alt="" />
-          <div>
-            <span className={s.eyebrow}>Plataforma AED</span>
-            <p className={s.frase}>
-              Las herramientas de AED, <span className={s.acento}>en un solo lugar.</span>
-            </p>
-            <div className={s.apps}>
-              {APPS.map((a) => (
-                <span key={a.id} className={s.app} style={{ '--acento': a.acento }}>
-                  <a.icono size={18} strokeWidth={1.9} />
-                </span>
-              ))}
-            </div>
+          <div className={s.marcaArriba}>
+            <span className={s.logoBloque}>
+              <img className={s.logo} src={`${import.meta.env.BASE_URL}aed-logo.png`} alt="" />
+              <span className={s.producto}>Plataforma</span>
+            </span>
+            <span className={s.pie}>{FOTOS[0].pie}</span>
           </div>
-          <span className={s.pie}>{FOTOS[0].pie}</span>
+          <div>
+            <p className={s.frase}>Las herramientas de AED, en un solo lugar.</p>
+            <p className={s.bajada}>Una sola cuenta para contratación, cartera, presupuesto, gestión humana y obra.</p>
+            <ul className={s.apps}>
+              {APPS.filter((a) => a.estado === 'disponible').map((a) => (
+                <li key={a.id} className={s.app}>
+                  <span className={s.appIcono} style={{ '--acento': a.acento }}>
+                    <a.icono size={16} strokeWidth={2} />
+                  </span>
+                  <strong>{a.nombre}</strong>
+                  <span className={s.appArea}>{a.area}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </aside>
 

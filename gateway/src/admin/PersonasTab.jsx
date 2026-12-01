@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, KeyRound, Power, Search, ShieldCheck, UserPlus, Users, AppWindow, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Power, Search, UserPlus, Users, AppWindow, X } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { Aviso, Button, Campo, Cargando, Modal } from '../components/ui.jsx';
 import { coincide, fijarMiembros, normalizar, useAbrirPersona, useDatos } from './datos.jsx';
 import { ModalTemporal, UltimaActividad } from './FichaPersona.jsx';
-import { Avatar, MiniApp } from './colores.jsx';
+import { Avatar, MiniApp, MiniEquipo } from './colores.jsx';
+import { Cifra, Resumen } from './Resumen.jsx';
 import SelectorApp from './SelectorApp.jsx';
 import { enLinea, formatoFecha, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
@@ -15,18 +17,12 @@ function Metodo({ p }) {
   if (p.corporativo) {
     return (
       <span className={s.metodo} title={p.microsoftVinculado ? 'Entra con su cuenta de Microsoft' : 'Entrará con Microsoft; aún no ha entrado'}>
-        <span className={s.logoMs} aria-hidden="true" />
         Microsoft{p.microsoftVinculado ? '' : ' (pendiente)'}
       </span>
     );
   }
-  if (!p.tienePassword) return <span className={`${s.metodo} ${s.metodoAviso}`}>Sin contraseña</span>;
-  return (
-    <span className={`${s.metodo} ${p.debeCambiarPassword ? s.metodoAviso : ''}`}>
-      <KeyRound size={13} aria-hidden="true" />
-      {p.debeCambiarPassword ? 'Contraseña temporal' : 'Contraseña'}
-    </span>
-  );
+  if (!p.tienePassword) return <span className={`${s.metodo} ${s.metodoAviso}`}>sin contraseña</span>;
+  return <span className={`${s.metodo} ${p.debeCambiarPassword ? s.metodoAviso : ''}`}>{p.debeCambiarPassword ? 'contraseña temporal' : 'correo y contraseña'}</span>;
 }
 
 function ModalNueva({ abierto, onCerrar, onCreada }) {
@@ -106,7 +102,6 @@ const texto = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
 const ORDEN = {
   nombre: { valor: (p) => p.nombre, comparar: texto, inicial: 'asc' },
   estado: { valor: (p) => (p.activo ? 0 : 2) + (p.esAdmin ? 0 : 1), comparar: (a, b) => a - b, inicial: 'asc' },
-  ingreso: { valor: (p) => (p.corporativo ? 'Microsoft' : !p.tienePassword ? 'Sin contraseña' : p.debeCambiarPassword ? 'Contraseña temporal' : 'Contraseña'), comparar: texto, inicial: 'asc' },
   apps: { valor: (p, ix) => ix.appsDe(p).length, comparar: (a, b) => a - b, inicial: 'desc' },
   actividad: { valor: (p) => (p.ultimaActividad ? Date.parse(p.ultimaActividad) : null), comparar: (a, b) => a - b, inicial: 'desc' },
 };
@@ -243,7 +238,8 @@ export default function PersonasTab() {
   const ix = useDatos();
   const abrirPersona = useAbrirPersona();
   const [busqueda, setBusqueda] = useState('');
-  const [filtro, setFiltro] = useState('todas');
+  const [params] = useSearchParams();
+  const [filtro, setFiltro] = useState(() => params.get('filtro') || 'todas');
   const [seleccion, setSeleccion] = useState(() => new Set());
   const [nueva, setNueva] = useState(false);
   const [temporal, setTemporal] = useState(null);
@@ -347,27 +343,50 @@ export default function PersonasTab() {
   };
   const enc = { orden, onOrdenar: ordenar };
 
+  const activas = personas.filter((p) => p.activo);
+  const sinIngreso = activas.filter((p) => !p.ultimoLogin).length;
+  const corporativas = personas.filter((p) => p.corporativo).length;
+  const admins = personas.filter((p) => p.esAdmin);
+
   return (
-    <section aria-label="Personas">
-      <div className={s.barraHerramientas}>
+    <>
+      <Resumen>
+        <Cifra etiqueta="Personas" valor={personas.length} nota={`${activas.length} activas · ${personas.length - activas.length} inactivas`} />
+        <Cifra
+          etiqueta="Sin primer ingreso"
+          pildora={`${sinIngreso} ${sinIngreso === 1 ? 'persona' : 'personas'}`}
+          tono={sinIngreso ? 'aviso' : 'ok'}
+          nota="Tienen cuenta activa y nunca han entrado"
+        />
+        <Cifra etiqueta="Con correo de AED" valor={`${corporativas} de ${personas.length}`} parte={personas.length ? corporativas / personas.length : 0} />
+        <Cifra
+          etiqueta="Administradores"
+          valor={admins.length}
+          nota={admins.slice(0, 3).map((p) => p.nombre).join(' · ') + (admins.length > 3 ? ` y ${admins.length - 3} más` : '')}
+        />
+      </Resumen>
+
+      {ix.error && <Aviso>{ix.error}</Aviso>}
+      {avisoLote && <Aviso>{avisoLote}</Aviso>}
+
+    <section aria-label="Personas" className={s.tarjeta}>
+      <div className={s.tarjetaCabeza}>
         <label className={s.buscador}>
-          <Search size={18} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <input type="search" placeholder="Buscar por nombre o correo…" value={busqueda} onChange={(e) => cambiarFiltro(setBusqueda)(e.target.value)} aria-label="Buscar persona" />
         </label>
         <SelectorApp opciones={porApp} valor={appFiltro} total={personas.length} onCambiar={cambiarFiltro(setAppFiltro)} />
         <Button icono={UserPlus} onClick={() => setNueva(true)} className={s.empujarDerecha}>Nueva persona</Button>
+        <div className={s.filaCompleta}>
+        <div className={s.chips} role="group" aria-label="Filtrar personas">
+          {filtros.map((f) => (
+            <button key={f.clave} type="button" className={s.chip} aria-pressed={filtro === f.clave} onClick={() => cambiarFiltro(setFiltro)(f.clave)}>
+              {f.nombre} <span className={s.chipTotal}>{f.total}</span>
+            </button>
+          ))}
+        </div>
+        </div>
       </div>
-
-      <div className={s.chips} role="group" aria-label="Filtrar personas">
-        {filtros.map((f) => (
-          <button key={f.clave} type="button" className={s.chip} aria-pressed={filtro === f.clave} onClick={() => cambiarFiltro(setFiltro)(f.clave)}>
-            {f.nombre} <span className={s.chipTotal}>{f.total}</span>
-          </button>
-        ))}
-      </div>
-
-      {ix.error && <Aviso>{ix.error}</Aviso>}
-      {avisoLote && <Aviso>{avisoLote}</Aviso>}
 
       {seleccion.size > 0 && (
         <div className={s.barraLote} role="region" aria-label="Acciones sobre las personas seleccionadas">
@@ -393,17 +412,17 @@ export default function PersonasTab() {
       )}
 
       <div className={s.tablaCaja}>
-        <table className={`${s.tabla} ${s.tablaCompacta}`}>
+        <table className={s.tabla}>
           <thead>
             <tr>
               <th scope="col" className={s.celdaMarca}>
                 <input type="checkbox" checked={todasMarcadas} onChange={alternarTodas} aria-label="Seleccionar las personas de esta página" />
               </th>
               <Encabezado clave="nombre" {...enc}>Persona</Encabezado>
-              <Encabezado clave="estado" {...enc}>Estado</Encabezado>
-              <Encabezado clave="ingreso" {...enc}>Ingreso con</Encabezado>
+              <th scope="col">Equipos</th>
               <Encabezado clave="apps" {...enc}>Aplicaciones</Encabezado>
               <Encabezado clave="actividad" {...enc}>Última actividad</Encabezado>
+              <Encabezado clave="estado" {...enc}>Estado</Encabezado>
               <th scope="col"><span className={s.soloLectores}>Abrir</span></th>
             </tr>
           </thead>
@@ -417,25 +436,34 @@ export default function PersonasTab() {
                   </td>
                   <td>
                     <div className={s.personaCelda}>
-                      <Avatar nombre={p.nombre} />
+                      <Avatar nombre={p.nombre} apagado={!p.activo} />
                       <span>
-                        <button type="button" className={s.nombreBoton} onClick={(e) => { e.stopPropagation(); abrirPersona(p.id); }}>
-                          {p.nombre}
-                        </button>
-                        <span className={s.sub}>{p.email}</span>
+                        <span>
+                          <button type="button" className={s.nombreBoton} onClick={(e) => { e.stopPropagation(); abrirPersona(p.id); }}>
+                            {p.nombre}
+                          </button>
+                          {p.esAdmin && (
+                            <span className={s.admin} title="Administrador del portal">
+                              Admin
+                            </span>
+                          )}
+                        </span>
+                        <span className={s.sub}>
+                          {p.email} · <Metodo p={p} />
+                        </span>
                       </span>
                     </div>
                   </td>
-                  <td className={s.nowrap}>
-                    <span className={`${s.estado} ${p.activo ? s.estadoOk : s.estadoNo}`}>{p.activo ? 'Activa' : 'Inactiva'}</span>
-                    {p.esAdmin && (
-                      <span className={s.admin} title="Administrador del portal">
-                        <ShieldCheck size={13} aria-hidden="true" /> Admin
-                      </span>
+                  <td>
+                    {p.equipos.length ? (
+                      <div className={s.miniApps}>
+                        {p.equipos.map((e) => (
+                          <MiniEquipo key={e.id} equipo={e} />
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={s.ninguna}>Ninguno</span>
                     )}
-                  </td>
-                  <td className={s.nowrap}>
-                    <Metodo p={p} />
                   </td>
                   <td>
                     {apps.length ? (
@@ -451,6 +479,9 @@ export default function PersonasTab() {
                   <td className={s.nowrap} title={p.ultimaActividad ? `${formatoFecha(p.ultimaActividad)} · último inicio de sesión: ${formatoFecha(p.ultimoLogin) ?? 'nunca'}` : undefined}>
                     <UltimaActividad p={p} />
                   </td>
+                  <td>
+                    <span className={`${s.pildora} ${p.activo ? s.pildoraOk : s.pildoraNeutra}`}>{p.activo ? 'Activa' : 'Inactiva'}</span>
+                  </td>
                   <td className={s.celdaFlecha}>
                     <ChevronRight size={18} aria-hidden="true" />
                   </td>
@@ -463,9 +494,9 @@ export default function PersonasTab() {
       </div>
 
       {filas.length > 0 && (
-        <nav className={s.paginacionPie} aria-label="Páginas de personas">
+        <nav className={s.tarjetaPie} aria-label="Páginas de personas">
           <span aria-live="polite">
-            {desde}–{hasta} de {filas.length}
+            Mostrando {desde}–{hasta} de {filas.length} {filas.length === 1 ? 'persona' : 'personas'}
           </span>
           <div className={s.paginas}>
             <Button variante="secundario" icono={ChevronLeft} disabled={paginaActual === 1} onClick={() => setPagina(paginaActual - 1)} aria-label="Página anterior" />
@@ -476,6 +507,7 @@ export default function PersonasTab() {
           </div>
         </nav>
       )}
+    </section>
 
       <ModalNueva
         abierto={nueva}
@@ -506,6 +538,6 @@ export default function PersonasTab() {
           }}
         />
       )}
-    </section>
+    </>
   );
 }

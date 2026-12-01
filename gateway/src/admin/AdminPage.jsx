@@ -1,7 +1,6 @@
-import { Link, NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import { AppWindow, ArrowLeft, ScrollText, UserRound, UserX, Users } from 'lucide-react';
+import { NavLink, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
-import MenuUsuario from '../auth/MenuUsuario.jsx';
+import Encabezado, { AccionEncabezado } from '../Encabezado.jsx';
 import PersonasTab from './PersonasTab.jsx';
 import EquiposTab from './EquiposTab.jsx';
 import AplicacionesTab from './AplicacionesTab.jsx';
@@ -9,14 +8,14 @@ import AuditoriaTab from './AuditoriaTab.jsx';
 import FichaPersona from './FichaPersona.jsx';
 import { AdminDatos, useDatos } from './datos.jsx';
 import { DirectoOEquipo } from './Impacto.jsx';
-import { DIAS_ALERTAS, totalAlertas, useAlertas } from './AlertasSeguridad.jsx';
+import { useAlertas } from './AlertasSeguridad.jsx';
 import s from './Admin.module.css';
 
 const SECCIONES = [
-  ['personas', 'Personas', UserRound],
-  ['equipos', 'Equipos', Users],
-  ['aplicaciones', 'Aplicaciones', AppWindow],
-  ['auditoria', 'Auditoría', ScrollText],
+  ['personas', 'Personas'],
+  ['equipos', 'Equipos'],
+  ['aplicaciones', 'Aplicaciones'],
+  ['auditoria', 'Auditoría'],
 ];
 
 // La ficha de persona se abre con ?persona=ID desde cualquier pestaña (tabla, equipo, aplicación, auditoría).
@@ -43,76 +42,29 @@ function PreguntaAlEntrar() {
   return ix.alEntrar && ix.datos ? <DirectoOEquipo key={`${ix.alEntrar.equipoId}-${ix.alEntrar.ids.join(',')}`} /> : null;
 }
 
-// Cifras de un vistazo en la cabecera. "Sin aplicaciones" = personas activas que no entran a nada (revisar).
-function Indicadores() {
-  const ix = useDatos();
-  if (!ix.datos) return <div className={s.indicadores} aria-hidden="true" />;
-  const { usuarios, equipos, apps } = ix.datos;
-  const activas = usuarios.filter((u) => u.activo);
-  const sinApps = activas.filter((u) => ix.appsDe(u).length === 0).length;
-  const lista = [
-    ['Personas activas', activas.length, UserRound, '#0e9384'],
-    ['Equipos', equipos.length, Users, '#232bed'],
-    ['Aplicaciones activas', apps.filter((a) => a.activa).length, AppWindow, '#12b76a'],
-    ['Sin aplicaciones', sinApps, UserX, sinApps ? '#f79009' : '#12b76a'],
-  ];
-  return (
-    <dl className={s.indicadores}>
-      {lista.map(([nombre, valor, Icono, color]) => (
-        <div key={nombre} className={s.indicador} style={{ '--c': color }}>
-          <dt>
-            <Icono size={16} aria-hidden="true" /> {nombre}
-          </dt>
-          <dd>{valor}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export default function AdminPage() {
   const { usuario } = useAuth();
   const alertas = useAlertas();
-  const pendientes = totalAlertas(alertas);
 
   return (
     <AdminDatos>
-      <div className={s.cabecera}>
-        <header className={s.barra}>
-          <div className={s.barraInterna}>
-            <img className={s.logo} src={`${import.meta.env.BASE_URL}aed-logo.png`} alt="AED" />
-            <span className={s.divisor} aria-hidden="true" />
-            <span className={s.producto}>Plataforma</span>
-            <Link to="/" className={s.volver}>
-              <ArrowLeft size={16} aria-hidden="true" /> Volver al portal
-            </Link>
-            <MenuUsuario usuario={usuario} />
-          </div>
-        </header>
+      <Encabezado usuario={usuario} alertas={alertas} accion={<AccionEncabezado to="/">Ir a las aplicaciones</AccionEncabezado>} />
 
-        <div className={s.hero}>
+      <main className={s.main}>
+        <div className={s.cabeceraPagina}>
           <div>
             <h1 className={s.titulo}>Administración</h1>
-            <p className={s.lead}>Quién entra a cada aplicación. Los permisos dentro de cada aplicación se siguen configurando en ella.</p>
+            <p className={s.lead}>Quién entra al portal y a qué aplicaciones.</p>
           </div>
-          <Indicadores />
           <nav className={s.tabs} aria-label="Secciones de administración">
-            {SECCIONES.map(([ruta, nombre, Icono]) => (
+            {SECCIONES.map(([ruta, nombre]) => (
               <NavLink key={ruta} to={ruta} className={({ isActive }) => `${s.tab} ${isActive ? s.tabOn : ''}`}>
-                <Icono size={16} aria-hidden="true" /> {nombre}
-                {ruta === 'auditoria' && pendientes > 0 && (
-                  <span className={s.tabAlerta} title={`${pendientes} alertas de seguridad en los últimos ${DIAS_ALERTAS} días`}>
-                    {pendientes}
-                    <span className={s.soloLectores}> alertas de seguridad</span>
-                  </span>
-                )}
+                {nombre}
               </NavLink>
             ))}
           </nav>
         </div>
-      </div>
 
-      <main className={s.main}>
         <Routes>
           <Route index element={<Navigate to="personas" replace />} />
           <Route path="personas" element={<PersonasTab />} />

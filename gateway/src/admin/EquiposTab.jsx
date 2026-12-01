@@ -11,6 +11,7 @@ import { FILTROS_PERSONA } from './filtrosPersona.js';
 const textoPersona = (m) => `${m.nombre} ${m.email}`;
 import { fijarMiembros, useAbrirPersona, useDatos } from './datos.jsx';
 import { Avatar, IconoApp, IconoEquipo, MiniApp, colorApp, colorDe } from './colores.jsx';
+import { Cifra, Resumen } from './Resumen.jsx';
 import s from './Admin.module.css';
 
 function ModalEquipo({ equipo, abierto, onCerrar, onGuardado }) {
@@ -298,17 +299,36 @@ export default function EquiposTab() {
   const equipos = ix.datos?.equipos ?? [];
   const equipo = abierto != null ? ix.equipoPorId.get(abierto) : null;
 
+  const personas = ix.datos?.usuarios ?? [];
+  const conEquipo = personas.filter((u) => u.equipos.length > 0).length;
+  const sinEquipo = personas.filter((u) => u.activo && u.equipos.length === 0).length;
+
   return (
-    <section aria-label="Equipos">
-      <div className={s.barraHerramientas}>
-        <p className={s.sub}>Un equipo agrupa personas para darles acceso a aplicaciones de una vez. Solo existe en este portal.</p>
-        <Button icono={Plus} onClick={() => setFormulario({})}>Nuevo equipo</Button>
-      </div>
+    <>
+      <Resumen>
+        <Cifra etiqueta="Equipos" valor={equipos.length} nota="Un equipo da acceso a varias personas a la vez" />
+        <Cifra etiqueta="Personas en algún equipo" valor={`${conEquipo} de ${personas.length}`} parte={personas.length ? conEquipo / personas.length : 0} />
+        <Cifra
+          etiqueta="Sin equipo"
+          pildora={`${sinEquipo} ${sinEquipo === 1 ? 'persona' : 'personas'}`}
+          tono={sinEquipo ? 'aviso' : 'ok'}
+          nota="Personas activas que solo tienen accesos dados a mano"
+        />
+      </Resumen>
 
       {(ix.error || errorAccion) && <Aviso>{errorAccion || ix.error}</Aviso>}
 
+    <section aria-label="Equipos" className={s.tarjeta}>
+      <div className={s.tarjetaCabeza}>
+        <div>
+          <h2 className={s.tarjetaTitulo}>Equipos</h2>
+          <p className={s.tarjetaSub}>Agrupan personas para darles acceso a aplicaciones de una vez. Solo existen en este portal.</p>
+        </div>
+        <Button icono={Plus} onClick={() => setFormulario({})}>Nuevo equipo</Button>
+      </div>
+
       {equipos.length === 0 && <p className={s.vacio}>Aún no hay equipos.</p>}
-      {/* Filas compactas: identidad a la izquierda, apps al centro y miembros a la derecha; una linea de alto. */}
+      {/* Filas: identidad, miembros, aplicaciones del equipo y flecha. */}
       <div className={s.filasEquipo}>
         {equipos.map((e) => {
           const apps = [...(ix.deEquipo.get(e.id)?.keys() ?? [])].map((id) => ix.appPorId.get(id)).filter(Boolean);
@@ -319,25 +339,25 @@ export default function EquiposTab() {
                 <strong>{e.nombre}</strong>
                 <span className={s.sub}>{e.descripcion || 'Sin descripción'}</span>
               </span>
-              <span className={s.filaEquipoApps} aria-label={apps.length ? `Aplicaciones: ${apps.map((a) => a.nombre).join(', ')}` : 'Sin aplicaciones'}>
-                {apps.length ? apps.map((a) => <MiniApp key={a.id} app={a} />) : <span className={s.ninguna}>Sin aplicaciones</span>}
-              </span>
               <span className={s.filaEquipoMiembros}>
                 <span className={s.pilaAvatares} aria-hidden="true">
                   {e.miembros.slice(0, 4).map((m) => (
                     <Avatar key={m.id} nombre={m.nombre} />
                   ))}
-                  {e.miembros.length > 4 && <span className={s.avatarMas}>+{e.miembros.length - 4}</span>}
                 </span>
                 <span className={s.filaEquipoCifra}>
-                  <strong>{e.miembros.length}</strong> {e.miembros.length === 1 ? 'miembro' : 'miembros'}
+                  {e.miembros.length} {e.miembros.length === 1 ? 'persona' : 'personas'}
                 </span>
+              </span>
+              <span className={s.filaEquipoApps} aria-label={apps.length ? `Aplicaciones: ${apps.map((a) => a.nombre).join(', ')}` : 'Sin aplicaciones'}>
+                {apps.length ? apps.map((a) => <MiniApp key={a.id} app={a} tam={32} />) : <span className={s.ninguna}>Sin aplicaciones</span>}
               </span>
               <ChevronRight size={18} aria-hidden="true" className={s.filaEquipoFlecha} />
             </button>
           );
         })}
       </div>
+    </section>
 
       {equipo && (
         <FichaEquipo
@@ -378,6 +398,6 @@ export default function EquiposTab() {
       >
         {aEliminar && <ImpactoEliminar equipo={aEliminar} />}
       </Modal>
-    </section>
+    </>
   );
 }

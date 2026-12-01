@@ -3,7 +3,7 @@
 .pagina {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(420px, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr);
   min-height: 100vh;
 }
 
@@ -43,6 +43,20 @@
   justify-content: space-between;
 }
 
+.marcaArriba {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* Logo blanco con "Plataforma" debajo. */
+.logoBloque {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .logo {
   height: 30px;
   width: auto;
@@ -50,23 +64,12 @@
   filter: brightness(0) invert(1);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.producto {
   font-size: var(--text-label-size);
-  font-weight: var(--text-label-weight);
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: color-mix(in srgb, #fff 80%, transparent);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gradient-aed);
 }
 
 .frase {
@@ -78,26 +81,46 @@
   letter-spacing: -0.02em;
 }
 
-/* Iconos de las aplicaciones del portal, cada uno con su color. */
+.bajada {
+  max-width: 46ch;
+  margin-top: var(--space-md);
+  color: color-mix(in srgb, #fff 80%, transparent);
+}
+
+/* Aplicaciones disponibles: icono de su color, nombre y area. */
 .apps {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: var(--space-lg);
+  flex-direction: column;
+  gap: 18px;
+  max-width: 460px;
+  margin: var(--space-lg) 0 0;
+  padding: var(--space-lg) 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  list-style: none;
 }
 
 .app {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--acento);
-  color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.acento {
+.appIcono {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--acento);
+  color: #fff;
+}
+
+.app strong {
+  font-weight: 600;
+}
+
+.appArea {
   color: color-mix(in srgb, #fff 72%, transparent);
 }
 
@@ -170,6 +193,12 @@
 
 .microsoft:hover {
   background: color-mix(in srgb, var(--color-primary) 88%, #000);
+}
+
+.ayuda {
+  margin-top: 4px;
+  font-size: var(--text-data-size);
+  color: var(--color-ink-muted);
 }
 
 .nota {
