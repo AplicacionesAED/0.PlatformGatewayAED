@@ -27,6 +27,8 @@ const Usuario = sequelize.define(
     ultimo_login: { type: DataTypes.DATE, allowNull: true },
     // Ultimo uso (login, renovacion de sesion o entrada al portal); ver auth.service.js#marcarActividad.
     ultima_actividad: { type: DataTypes.DATE, allowNull: true },
+    // App del ultimo latido (NULL = el portal o ninguna): para mostrar "En linea en Cartera".
+    ultima_app_id: { type: DataTypes.INTEGER, allowNull: true },
   },
   { tableName: 'usuarios', underscored: true, createdAt: 'creado_en', updatedAt: 'actualizado_en' }
 );

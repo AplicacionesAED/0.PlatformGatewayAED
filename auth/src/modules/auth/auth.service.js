@@ -209,13 +209,15 @@ async function terminarSuplantacion(token, ctx) {
 }
 
 // Latido: identifica a la persona por su token de renovacion SIN rotarlo, asi funciona aunque el token de acceso haya
-// vencido y no compite con la renovacion que hace la app (dos rotaciones a la vez podrian cerrar la sesion).
-async function latido(token) {
+// vencido y no compite con la renovacion que hace la app (dos rotaciones a la vez podrian cerrar la sesion). `ruta` es la
+// pagina desde la que se envia: con ella se registra el uso de esa app (lo de una sesion suplantada no cuenta).
+async function latido(token, ruta) {
   const fila = token ? await RefreshToken.findOne({ where: { token_hash: security.hashRefreshToken(token) } }) : null;
   if (!fila || fila.revocado || fila.expira_en < new Date()) throw new ApiError(401, SESION_NO_VALIDA);
   const usuario = await Usuario.findByPk(fila.usuario_id);
   if (!usuario?.activo) throw new ApiError(401, SESION_NO_VALIDA);
   await marcarActividad(usuario, { suplantado: Boolean(fila.suplantado_por) });
+  if (!fila.suplantado_por) await require('../uso/uso.service').registrar(usuario, ruta);
 }
 
 async function logout(token, ctx) {

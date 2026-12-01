@@ -188,10 +188,95 @@ describe('portal-auth (HTTP)', () => {
       assert.equal(fila.ultimoLogin, null);
 
       const ligera = (await c.get('/api/usuarios/actividad')).body.data.find((u) => u.id === ana.id);
-      assert.deepEqual(Object.keys(ligera).sort(), ['id', 'ultimaActividad']);
+      assert.deepEqual(Object.keys(ligera).sort(), ['id', 'ultimaActividad', 'ultimaAppId']);
       assert.equal(new Date(ligera.ultimaActividad).getTime(), (await actividad(ana.id)).getTime());
       const { c: comun } = await entrar('ana@gmail.test');
       assert.equal((await comun.get('/api/usuarios/actividad')).status, 403);
+    });
+  });
+
+  describe('uso de cada app', () => {
+    const db = sequelize;
+    const usos = () => db.query('SELECT usuario_id, app_id, dia, minutos, ultima FROM uso_apps ORDER BY id', { type: 'SELECT' });
+    const idDe = async (slug) => (await App.findOne({ where: { slug } })).id;
+
+    it('el latido registra la app de la ruta, una fila por día, sin sumar dos veces latidos seguidos', async () => {
+      const ana = await persona('ana@gmail.test');
+      const { c } = await entrar('ana@gmail.test');
+      const cartera = await idDe('cartera');
+
+      assert.equal((await c.post('/api/auth/actividad', { ruta: '/cartera/clientes/12' })).status, 204);
+      let filas = await usos();
+      assert.equal(filas.length, 1);
+      assert.equal(filas[0].app_id, cartera);
+      assert.equal(filas[0].minutos, 2);
+      assert.equal((await Usuario.findByPk(ana.id)).ultima_app_id, cartera);
+
+      // Otra pestaña al instante: no suma.
+      await c.post('/api/auth/actividad', { ruta: '/cartera/' });
+      assert.equal((await usos())[0].minutos, 2);
+
+      // Dos minutos despues: suma.
+      await db.query("UPDATE uso_apps SET ultima = ultima - interval '2 minutes'");
+      await c.post('/api/auth/actividad', { ruta: '/cartera/' });
+      filas = await usos();
+      assert.equal(filas.length, 1);
+      assert.equal(filas[0].minutos, 4);
+
+      // Otra app: otra fila, y pasa a ser la ultima app.
+      await c.post('/api/auth/actividad', { ruta: '/siger/inspecciones' });
+      assert.equal((await usos()).length, 2);
+      assert.equal((await Usuario.findByPk(ana.id)).ultima_app_id, await idDe('siger'));
+    });
+
+    it('el portal, una ruta desconocida o sin ruta no cuentan como uso de una app', async () => {
+      const ana = await persona('ana@gmail.test');
+      const { c } = await entrar('ana@gmail.test');
+      await c.post('/api/auth/actividad', { ruta: '/cartera/' });
+      for (const cuerpo of [{ ruta: '/' }, { ruta: '/admin/personas' }, { ruta: '/no-existe/' }, {}, { ruta: 123 }]) {
+        assert.equal((await c.post('/api/auth/actividad', cuerpo)).status, 204);
+      }
+      assert.equal((await usos()).length, 1);
+      assert.equal((await Usuario.findByPk(ana.id)).ultima_app_id, null);
+    });
+
+    it('lo que hace un administrador suplantando no cuenta como uso de la persona', async () => {
+      await persona('adm@gmail.test', { es_admin: true });
+      const ana = await persona('ana@gmail.test');
+      const { c } = await entrar('adm@gmail.test');
+      await c.post('/api/auth/suplantar', { usuarioId: ana.id });
+      assert.equal((await c.post('/api/auth/actividad', { ruta: '/cartera/' })).status, 204);
+      assert.equal((await usos()).length, 0);
+      assert.equal((await Usuario.findByPk(ana.id)).ultima_app_id, null);
+    });
+
+    it('el panel recibe el resumen por persona y por app (solo administradores)', async () => {
+      await persona('adm@gmail.test', { es_admin: true });
+      const ana = await persona('ana@gmail.test');
+      const beto = await persona('beto@gmail.test');
+      const cartera = await idDe('cartera');
+      const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+      const dia = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+      await db.query(
+        `INSERT INTO uso_apps (usuario_id, app_id, dia, minutos, ultima) VALUES
+         (:ana, :cartera, :hoy, 10, now()), (:ana, :cartera, :d3, 6, now() - interval '3 days'),
+         (:beto, :cartera, :d10, 4, now() - interval '10 days'), (:beto, :cartera, :d40, 8, now() - interval '40 days')`,
+        { replacements: { ana: ana.id, beto: beto.id, cartera, hoy, d3: dia(3), d10: dia(10), d40: dia(40) } }
+      );
+      const { c } = await entrar('adm@gmail.test');
+      const { status, body } = await c.get('/api/usuarios/uso');
+      assert.equal(status, 200);
+      const deAna = body.data.personas.find((p) => p.usuarioId === ana.id && p.appId === cartera);
+      assert.deepEqual([deAna.minutos30, deAna.dias30], [16, 2]);
+      const deBeto = body.data.personas.find((p) => p.usuarioId === beto.id && p.appId === cartera);
+      // Lo de hace 40 dias no suma a los 30 dias, pero si cuenta para la ultima vez.
+      assert.deepEqual([deBeto.minutos30, deBeto.dias30], [4, 1]);
+      assert.ok(Date.now() - new Date(deBeto.ultima) < 11 * 24 * 60 * 60 * 1000);
+      const appCartera = body.data.apps.find((a) => a.appId === cartera);
+      assert.deepEqual([appCartera.hoy, appCartera.dias7, appCartera.dias30], [1, 1, 2]);
+
+      const { c: comun } = await entrar('ana@gmail.test');
+      assert.equal((await comun.get('/api/usuarios/uso')).status, 403);
     });
   });
 

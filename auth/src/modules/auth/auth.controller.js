@@ -56,7 +56,8 @@ const me = asyncHandler(async (req, res) => {
 
 // Sin limpiar cookies si falla: el latido nunca debe cerrar una sesion.
 const actividad = asyncHandler(async (req, res) => {
-  await service.latido(req.cookies?.[REFRESH_COOKIE_NAME]);
+  const ruta = typeof req.body?.ruta === 'string' ? req.body.ruta.slice(0, 200) : null;
+  await service.latido(req.cookies?.[REFRESH_COOKIE_NAME], ruta);
   return noContent(res);
 });
 

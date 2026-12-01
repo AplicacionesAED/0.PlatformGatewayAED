@@ -21,7 +21,7 @@ function migrar() {
 // Deja las tablas de datos vacias (el catalogo de apps sembrado por migracion se conserva).
 async function limpiar() {
   const sequelize = require('../src/config/db');
-  await sequelize.query('TRUNCATE usuarios, equipos, equipo_miembros, accesos, refresh_tokens, auditoria RESTART IDENTITY CASCADE');
+  await sequelize.query('TRUNCATE usuarios, equipos, equipo_miembros, accesos, refresh_tokens, auditoria, uso_apps RESTART IDENTITY CASCADE');
   await sequelize.query('UPDATE apps SET activa = TRUE');
 }
 

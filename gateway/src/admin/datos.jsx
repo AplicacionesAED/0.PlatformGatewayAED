@@ -9,7 +9,7 @@ export const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 // `q` ya normalizada; vacia coincide con todo.
 export const coincide = (q, ...textos) => !q || normalizar(textos.join(' ')).includes(q);
 
-function indexar({ usuarios, equipos, apps, accesos }) {
+function indexar({ usuarios, equipos, apps, accesos, uso }) {
   const personaPorId = new Map(usuarios.map((u) => [u.id, u]));
   const equipoPorId = new Map(equipos.map((e) => [e.id, e]));
   const appPorId = new Map(apps.map((a) => [a.id, a]));
@@ -105,7 +105,13 @@ function indexar({ usuarios, equipos, apps, accesos }) {
     return lista;
   };
 
-  return { personaPorId, equipoPorId, appPorId, appPorSlug, directos, deEquipo, origenes, appsDe, gestionadoPor, impactoQuitarApp, impactoEliminarEquipo, redundantes, pierdeAlSalir, sobranAlEntrar };
+  // Uso de las apps (latido): por persona y app, y por app.
+  const usoPorPersonaApp = new Map((uso?.personas ?? []).map((u) => [`${u.usuarioId}-${u.appId}`, u]));
+  const usoPorApp = new Map((uso?.apps ?? []).map((u) => [u.appId, u]));
+  const usoDe = (usuarioId, appId) => usoPorPersonaApp.get(`${usuarioId}-${appId}`) ?? null;
+  const usoApp = (appId) => usoPorApp.get(appId) ?? null;
+
+  return { personaPorId, equipoPorId, appPorId, appPorSlug, directos, deEquipo, origenes, appsDe, gestionadoPor, impactoQuitarApp, impactoEliminarEquipo, redundantes, pierdeAlSalir, sobranAlEntrar, usoDe, usoApp };
 }
 
 const Contexto = createContext(null);
@@ -115,10 +121,16 @@ export function AdminDatos({ children }) {
 
   const recargar = useCallback(async () => {
     try {
-      const [crudos, equiposCrudos, matriz] = await Promise.all([api.get('/usuarios'), api.get('/equipos'), api.get('/accesos/matriz')]);
+      // El uso es complementario: si falla, el panel sigue funcionando sin el.
+      const [crudos, equiposCrudos, matriz, uso] = await Promise.all([
+        api.get('/usuarios'),
+        api.get('/equipos'),
+        api.get('/accesos/matriz'),
+        api.get('/usuarios/uso').catch(() => null),
+      ]);
       const usuarios = crudos.map((u) => ({ ...u, nombre: nombrePropio(u.nombre) }));
       const equipos = equiposCrudos.map((e) => ({ ...e, miembros: e.miembros.map((m) => ({ ...m, nombre: nombrePropio(m.nombre) })) }));
-      setEstado({ datos: { usuarios, equipos, apps: matriz.apps, accesos: matriz.accesos }, cargando: false, error: null });
+      setEstado({ datos: { usuarios, equipos, apps: matriz.apps, accesos: matriz.accesos, uso }, cargando: false, error: null });
     } catch (err) {
       setEstado((anterior) => ({ ...anterior, cargando: false, error: err.message }));
     }
@@ -128,20 +140,23 @@ export function AdminDatos({ children }) {
     recargar();
   }, [recargar]);
 
-  // Actividad en vivo: cada minuto (con la pestaña visible) trae solo la ultima actividad de cada persona. Siempre crea un
-  // estado nuevo, asi tambien se actualizan los "hace N min" aunque nadie haya cambiado.
+  // Actividad en vivo: cada minuto (con la pestaña visible) trae la ultima actividad de cada persona (y en que app) y el
+  // resumen de uso. Siempre crea un estado nuevo, asi tambien se actualizan los "hace N min" aunque nadie haya cambiado.
   useEffect(() => {
     const refrescar = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const lista = await api.get('/usuarios/actividad');
-        const porId = new Map(lista.map((f) => [f.id, f.ultimaActividad]));
+        const [lista, uso] = await Promise.all([api.get('/usuarios/actividad'), api.get('/usuarios/uso').catch(() => null)]);
+        const porId = new Map(lista.map((f) => [f.id, f]));
         setEstado((anterior) => {
           if (!anterior.datos) return anterior;
-          const usuarios = anterior.datos.usuarios.map((u) =>
-            porId.has(u.id) && porId.get(u.id) !== u.ultimaActividad ? { ...u, ultimaActividad: porId.get(u.id) } : u
-          );
-          return { ...anterior, datos: { ...anterior.datos, usuarios } };
+          const usuarios = anterior.datos.usuarios.map((u) => {
+            const f = porId.get(u.id);
+            return f && (f.ultimaActividad !== u.ultimaActividad || f.ultimaAppId !== u.ultimaAppId)
+              ? { ...u, ultimaActividad: f.ultimaActividad, ultimaAppId: f.ultimaAppId }
+              : u;
+          });
+          return { ...anterior, datos: { ...anterior.datos, usuarios, uso: uso ?? anterior.datos.uso } };
         });
       } catch {
         // Sin red o sesion vencida: la proxima vuelta lo intenta de nuevo; la carga completa ya muestra sus errores.

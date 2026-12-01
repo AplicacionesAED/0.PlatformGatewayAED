@@ -7,7 +7,8 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { Aviso, BotonIcono, Button, Cargando, Insignia, Modal } from '../components/ui.jsx';
 import { ACCIONES, describir } from './auditoriaTexto.js';
 import { fijarMiembros, useDatos } from './datos.jsx';
-import { Avatar, IconoApp, IconoEquipo, tonoAccion } from './colores.jsx';
+import { Avatar, IconoApp, IconoEquipo, MiniApp, tonoAccion } from './colores.jsx';
+import { TextoUso } from './Uso.jsx';
 import { SelectorAplicacion, SelectorEquipo } from './Selector.jsx';
 import { enLinea, formatoFecha, formatoRelativo, ultimaHora } from './useCarga.js';
 import s from './Admin.module.css';
@@ -15,13 +16,23 @@ import s from './Admin.module.css';
 // Ultima actividad: punto verde "En linea" (ultimos 5 min) con los minutos al lado, punto ambar si fue en la ultima hora y
 // solo el texto relativo si es mas vieja. Se usa en la tabla y en la ficha.
 export function UltimaActividad({ p }) {
+  const ix = useDatos();
   if (!p.ultimaActividad) return <span className={s.ninguna}>Nunca</span>;
   const cuando = formatoRelativo(p.ultimaActividad);
   if (enLinea(p)) {
+    // En linea en una app: su icono y nombre en lugar de los minutos.
+    const app = p.ultimaAppId ? ix?.appPorId?.get(p.ultimaAppId) : null;
     return (
       <span className={s.actividadCelda}>
         <span className={`${s.estado} ${s.estadoOk} ${s.enLinea}`}>En línea</span>
-        <span className={s.actividadMinutos}>{cuando}</span>
+        {app ? (
+          <span className={s.enApp}>
+            <MiniApp app={app} tam={18} />
+            {app.nombre}
+          </span>
+        ) : (
+          <span className={s.actividadMinutos}>{cuando}</span>
+        )}
       </span>
     );
   }
@@ -309,7 +320,7 @@ export default function FichaPersona({ id, onCerrar }) {
                         <IconoApp app={a} tam={16} />
                         <span>
                           {a.nombre}
-                          {!a.activa && <span className={s.sub}>Aplicación inactiva</span>}
+                          {!a.activa ? <span className={s.sub}>Aplicación inactiva</span> : <TextoUso uso={ix.usoDe(p.id, a.id)} />}
                         </span>
                       </span>
                       <span className={s.filaMarcas}>

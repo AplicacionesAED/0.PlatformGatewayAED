@@ -943,6 +943,16 @@ section[aria-label] {
   gap: 8px;
 }
 
+/* "En linea" + icono y nombre de la app donde esta. */
+.enApp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-data-size);
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
 .actividadMinutos {
   font-size: var(--text-data-size);
   color: var(--color-ink-muted);
@@ -1343,6 +1353,17 @@ section[aria-label] {
   gap: 10px;
 }
 
+/* Nombre de la app y, debajo, su uso ("Usada hace 2 h"). */
+.listaFilas li > span.filaApp > span:not(.iconoApp):not(.avatar) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.listaFilas li > span.filaApp .sub {
+  display: block;
+}
+
 .listaFilas li > .filaMarcas {
   flex-direction: row;
 }
@@ -1427,7 +1448,7 @@ section[aria-label] {
 
 /* Aplicaciones en filas (mismo esquema que Equipos): la columna de apps se usa para la proporcion de personas. */
 .filaApp {
-  grid-template-columns: auto minmax(0, 1fr) 220px 120px auto;
+  grid-template-columns: auto minmax(0, 1fr) 200px 130px 120px auto;
   padding-block: 14px;
 }
 
@@ -1458,6 +1479,15 @@ section[aria-label] {
 .filaAppCifras strong {
   font-weight: 600;
   color: var(--color-ink);
+}
+
+.filaAppUso {
+  display: flex;
+  flex-direction: column;
+}
+
+.filaAppUso strong {
+  font-weight: 600;
 }
 
 .filaAppEstado {

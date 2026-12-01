@@ -10,6 +10,8 @@ import { FILTROS_PERSONA } from './filtrosPersona.js';
 import { useAbrirPersona, useDatos } from './datos.jsx';
 import { Avatar, IconoApp, IconoEquipo, MiniEquipo, colorApp } from './colores.jsx';
 import { SelectorEquipo } from './Selector.jsx';
+import { UsoDeApp } from './Uso.jsx';
+import { enLinea } from './useCarga.js';
 import { APPS } from '../apps.js';
 import s from './Admin.module.css';
 
@@ -101,6 +103,8 @@ function FichaApp({ app, onCerrar }) {
           </Button>
         </div>
       )}
+
+      <UsoDeApp app={app} />
 
       <section className={s.fichaSeccion} aria-labelledby="app-equipos">
         <h3 id="app-equipos">Equipos</h3>
@@ -273,6 +277,7 @@ export default function AplicacionesTab() {
 
   if (ix.cargando && !ix.datos) return <Cargando />;
   const app = abierta != null ? ix.appPorId.get(abierta) : null;
+  const enLineaAhora = (a) => ix.datos.usuarios.filter((u) => enLinea(u) && u.ultimaAppId === a.id).length;
   const activas = ix.datos.usuarios.filter((u) => u.activo).length;
 
   return (
@@ -282,7 +287,7 @@ export default function AplicacionesTab() {
         <div className={s.tarjetaCabeza}>
           <div>
             <h2 className={s.tarjetaTitulo}>Quién entra a cada aplicación</h2>
-            <p className={s.tarjetaSub}>La barra muestra qué parte de las {activas} personas activas tiene acceso. Elige una para dar o quitar acceso.</p>
+            <p className={s.tarjetaSub}>La barra muestra qué parte de las {activas} personas activas tiene acceso; a su lado, cuántas la usaron. Elige una para ver quién la usa y dar o quitar acceso.</p>
           </div>
         </div>
 
@@ -315,6 +320,13 @@ export default function AplicacionesTab() {
                   </span>
                   <span className={s.barraProgreso}>
                     <span style={{ width: `${parte}%` }} />
+                  </span>
+                </span>
+                <span className={s.filaAppUso}>
+                  <strong>{ix.usoApp(a.id)?.dias7 ?? 0} en 7 días</strong>
+                  <span className={s.sub}>
+                    {ix.usoApp(a.id)?.hoy ?? 0} hoy
+                    {enLineaAhora(a) > 0 && ` · ${enLineaAhora(a)} en línea`}
                   </span>
                 </span>
                 <span className={s.filaAppEstado}>
