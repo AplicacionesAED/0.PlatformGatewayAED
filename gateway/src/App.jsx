@@ -197,9 +197,12 @@ function Saludo({ apps, usuario }) {
 export default function App() {
   const auth = useAuth();
   const usuario = AUTH_ACTIVA ? auth?.usuario ?? null : null;
-  // Con login activo solo se ven las apps con acceso (las "en desarrollo" son informativas y se ven siempre).
+  // Con login activo solo se ven las apps con acceso. Las "en desarrollo" solo las ven los administradores (2026-12-01).
   const apps = useMemo(
-    () => APPS.filter((a) => a.estado !== 'disponible' || !AUTH_ACTIVA || usuario?.apps.some((x) => x.slug === a.slug)),
+    () =>
+      APPS.filter((a) =>
+        !AUTH_ACTIVA ? true : a.estado !== 'disponible' ? Boolean(usuario?.esAdmin) : usuario?.apps.some((x) => x.slug === a.slug),
+      ),
     [usuario],
   );
   const areas = useMemo(() => [...new Set(apps.map((a) => a.area))], [apps]);
