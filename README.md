@@ -120,7 +120,7 @@ Conectada igual que Cartera: ruta `/bases/` en `gateway/nginx.conf.template`, ta
 2. Gateway: definir la variable `BASES_UPSTREAM` (dominio público de Bases, sin `https://`) **antes** de redeployar el gateway. Sin ella nginx no arranca y se cae todo el portal.
 3. Redeployar el gateway y probar `https://portal.aed-it.com/bases/`.
 
-## Solicitudes de Contratación
+## Contrataciones (ruta `/solicitudes/`)
 
 Conectada igual que Cartera y Bases: ruta `/solicitudes/` en `gateway/nginx.conf.template` (con `client_max_body_size 20m` por las subidas) y tarjeta `disponible` en `gateway/src/apps.js`. La app se compila con `VITE_BASE_PATH=/solicitudes/`.
 
@@ -149,7 +149,7 @@ Conectada igual que Cartera: ruta `/siger/` en `gateway/nginx.conf.template` (co
 
 ## Tarjetas bloqueadas y orden
 
-El orden de las tarjetas en `gateway/src/apps.js` es el de los proyectos de Coolify (sin el número). Una app con `estado: 'disponible'` y `bloqueada: true` sigue en "Disponibles" pero su tarjeta no abre la app ("Acceso bloqueado", sin enlace). Es solo la tarjeta: la ruta del gateway (`/solicitudes/`, `/bases/`) sigue activa y se puede entrar escribiendo la URL. Hoy no hay ninguna bloqueada (Solicitudes de Contratación se desbloqueó el 2026-11-18 y Bases Presupuestales el 2026-11-23). Para desbloquear una, borrar su línea `bloqueada: true`.
+El orden de las tarjetas en `gateway/src/apps.js` es el de los proyectos de Coolify (sin el número). Una app con `estado: 'disponible'` y `bloqueada: true` sigue en "Disponibles" pero su tarjeta no abre la app ("Acceso bloqueado", sin enlace). Es solo la tarjeta: la ruta del gateway (`/solicitudes/`, `/bases/`) sigue activa y se puede entrar escribiendo la URL. Hoy no hay ninguna bloqueada (Contrataciones se desbloqueó el 2026-11-18 y Bases Presupuestales el 2026-11-23). Para desbloquear una, borrar su línea `bloqueada: true`.
 
 ## Diseño de la landing
 

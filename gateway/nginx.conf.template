@@ -165,7 +165,7 @@ server {
         proxy_cookie_path / /cartera/;
     }
 
-    # --- Solicitudes de Contratacion ---
+    # --- Contrataciones (ruta /solicitudes/) ---
     # Mismo patron que Cartera: SOLICITUDES_UPSTREAM es el DOMINIO PUBLICO de la app en Coolify (sin
     # https://). La app ya soporta el prefijo (build-arg VITE_BASE_PATH=/solicitudes/; la API queda en
     # /solicitudes/api, y el callback de Microsoft en /solicitudes/api/auth/azure/callback).

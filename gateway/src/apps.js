@@ -18,7 +18,7 @@ export const APPS = [
     slug: 'solicitudes',
     salud: '/solicitudes/health',
     acento: '#232bed',
-    nombre: 'Solicitudes de Contratación',
+    nombre: 'Contrataciones',
     area: 'Contratación',
     descripcion: 'Contratación directa e indirecta con flujo de aprobación.',
     icono: FileSignature,
