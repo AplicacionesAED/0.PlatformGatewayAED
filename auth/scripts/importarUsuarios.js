@@ -8,7 +8,7 @@
 // Simulacro por defecto: muestra que haria. Con --aplicar escribe en la base del portal (DATABASE_URL), de forma idempotente.
 //
 // Cada app se lee de una variable IMPORT_DB_<APP> con su cadena de conexion (ponerla en el shell, no en un archivo del repo):
-//   IMPORT_DB_SOLICITUDES, IMPORT_DB_CARTERA, IMPORT_DB_HRSM, IMPORT_DB_BASES, IMPORT_DB_COMERCIAL, IMPORT_DB_SIGER
+//   IMPORT_DB_SOLICITUDES, IMPORT_DB_CARTERA, IMPORT_DB_HRSM, IMPORT_DB_BASES, IMPORT_DB_COMERCIAL, IMPORT_DB_SIGER, IMPORT_DB_COMPANION
 // Las apps cuya variable falte se omiten. IMPORT_PGSSL=true si esas bases exigen SSL. --apps=hrsm,cartera limita las apps.
 // --correos=a@x.com,b@y.com limita a esas personas (el resto de cada app no se toca).
 //
@@ -18,7 +18,7 @@
 require('dotenv').config();
 const { Client } = require('pg');
 
-const TODAS = ['solicitudes', 'cartera', 'hrsm', 'bases', 'comercial', 'siger'];
+const TODAS = ['solicitudes', 'cartera', 'hrsm', 'bases', 'comercial', 'siger', 'companion'];
 const filtro = process.argv.find((a) => a.startsWith('--apps='));
 const APPS = filtro ? filtro.slice(7).split(',').map((s) => s.trim()).filter((s) => TODAS.includes(s)) : TODAS;
 const aplicar = process.argv.includes('--aplicar');

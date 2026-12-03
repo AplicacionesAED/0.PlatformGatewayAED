@@ -147,6 +147,17 @@ Conectada igual que Cartera: ruta `/siger/` en `gateway/nginx.conf.template` (co
 2. Azure: registrar ese `AZURE_REDIRECT_URI` como Redirect URI tipo "Web" en el App Registration.
 3. Gateway: definir `SIGER_UPSTREAM` (dominio público de la app, sin `https://`) **antes** de redeployar el gateway. Sin ella nginx no arranca y se cae todo el portal.
 
+## AED Companion
+
+El bot de actas de Teams, ahora web app. Conectada igual que Cartera: ruta `/companion/` en `gateway/nginx.conf.template` (timeouts de 300 s porque regenerar o aprobar un acta llama a la IA y tarda 1-2 min) y tarjeta `disponible` en `gateway/src/apps.js` (healthcheck `/companion/health`). En el login global su slug es `companion` (migración `auth/src/db/migrations/20261203000000-app-companion.js`); reemplaza al viejo `actas`, que se quitó del catálogo el 2026-11-23.
+
+**Orden de despliegue en Coolify (importante):**
+1. App: desplegarla compilada para vivir bajo `/companion/` y comprobar `/health` en su dominio público.
+2. Portal Auth: redeployar (corre la migración al arrancar y agrega `companion` al catálogo).
+3. Gateway: definir `COMPANION_UPSTREAM` (dominio público de la app, sin `https://`) **antes** de redeployar el gateway. Sin ella nginx no arranca y se cae todo el portal.
+4. Redeployar el gateway y probar `https://portal.aed-it.com/companion/`.
+5. En `/admin`, dar acceso a `companion` a las personas o equipos que la usan (con login activo, la tarjeta solo se ve con ese acceso).
+
 ## Tarjetas bloqueadas y orden
 
 El orden de las tarjetas en `gateway/src/apps.js` es el de los proyectos de Coolify (sin el número). Una app con `estado: 'disponible'` y `bloqueada: true` sigue en "Disponibles" pero su tarjeta no abre la app ("Acceso bloqueado", sin enlace). Es solo la tarjeta: la ruta del gateway (`/solicitudes/`, `/bases/`) sigue activa y se puede entrar escribiendo la URL. Hoy no hay ninguna bloqueada (Contrataciones se desbloqueó el 2026-11-18 y Bases Presupuestales el 2026-11-23). Para desbloquear una, borrar su línea `bloqueada: true`.

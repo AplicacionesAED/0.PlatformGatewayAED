@@ -6,6 +6,7 @@ import {
   HardHat,
   BriefcaseBusiness,
   Recycle,
+  NotebookPen,
 } from 'lucide-react';
 
 // Orden = el de los proyectos de Coolify (sin el numero). Para conectar una app: estado 'disponible' y su href
@@ -92,5 +93,17 @@ export const APPS = [
     icono: Recycle,
     estado: 'disponible',
     href: '/siger/',
+  },
+  {
+    id: 'companion',
+    slug: 'companion',
+    salud: '/companion/health',
+    acento: '#6b3fa0',
+    nombre: 'AED Companion',
+    area: 'Productividad',
+    descripcion: 'Actas de las reuniones de Teams con decisiones y tareas, generadas con IA.',
+    icono: NotebookPen,
+    estado: 'disponible',
+    href: '/companion/',
   },
 ];

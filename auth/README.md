@@ -60,7 +60,7 @@ node scripts/importarUsuarios.js --aplicar              # escribe en la base del
 node scripts/importarUsuarios.js --apps=hrsm --aplicar  # solo RR.HH.
 ```
 
-Lee (solo lectura) cada base indicada en `IMPORT_DB_SOLICITUDES`, `IMPORT_DB_CARTERA`, `IMPORT_DB_HRSM`, `IMPORT_DB_BASES`, `IMPORT_DB_COMERCIAL`, `IMPORT_DB_SIGER` (ponerlas en el shell, nunca en un archivo del repositorio). Crea a las personas activas y les da acceso directo a las apps donde ya estaban activas. Contraseñas: solo de RR.HH. (mismo bcrypt que el portal) se copia el hash y si debe cambiarla, a quien no sea de dominio corporativo y no tenga ya contraseña en el portal; así sus ~700 personas siguen entrando con la suya. Las demás apps no copian contraseñas: las personas fuera del dominio corporativo reciben una temporal con "Restablecer contraseña".
+Lee (solo lectura) cada base indicada en `IMPORT_DB_SOLICITUDES`, `IMPORT_DB_CARTERA`, `IMPORT_DB_HRSM`, `IMPORT_DB_BASES`, `IMPORT_DB_COMERCIAL`, `IMPORT_DB_SIGER`, `IMPORT_DB_COMPANION` (ponerlas en el shell, nunca en un archivo del repositorio). Crea a las personas activas y les da acceso directo a las apps donde ya estaban activas. Contraseñas: solo de RR.HH. (mismo bcrypt que el portal) se copia el hash y si debe cambiarla, a quien no sea de dominio corporativo y no tenga ya contraseña en el portal; así sus ~700 personas siguen entrando con la suya. Las demás apps no copian contraseñas: las personas fuera del dominio corporativo reciben una temporal con "Restablecer contraseña".
 
 ## API de servicio (`/api/servicio/:app`)
 

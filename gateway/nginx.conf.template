@@ -244,6 +244,23 @@ server {
         proxy_cookie_path / /siger/;
     }
 
+    # --- AED Companion (bot de actas de Teams) ---
+    # Mismo patron que Cartera: COMPANION_UPSTREAM es el DOMINIO PUBLICO de la app en Coolify (sin https://). La app tiene
+    # que compilarse para vivir bajo /companion/ (como las demas). Su healthcheck es /health (por el gateway, /companion/health).
+    location /companion/ {
+        # Regenerar o aprobar un acta llama a la IA: puede tardar 1-2 min, mas que los 60 s por defecto. No recibe subidas grandes.
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_pass https://${COMPANION_UPSTREAM}/;
+        proxy_http_version 1.1;
+        proxy_ssl_server_name on;
+        proxy_set_header Host ${COMPANION_UPSTREAM};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path / /companion/;
+    }
+
     # --- Los demas proyectos se agregan aca con el mismo patron, uno por
     #     uno, a medida que se conecten al gateway (copiar el bloque de
     #     /cartera/, cambiar el nombre de la variable de upstream).
