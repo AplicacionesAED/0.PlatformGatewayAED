@@ -138,6 +138,8 @@ function AppCard({ app, indice, estado }) {
       <a
         className={`${styles.card} ${styles.cardLive}`}
         href={app.href}
+        target="_blank"
+        rel="noopener"
         style={estilo}
         onPointerMove={moverLuz}
         onClick={() => guardarReciente(app.id)}
@@ -247,7 +249,7 @@ export default function App() {
     const app = disponibles.find((a) => !a.bloqueada);
     if (!busqueda.trim() || !app) return;
     guardarReciente(app.id);
-    window.location.href = app.href;
+    window.open(app.href, '_blank', 'noopener');
   }
 
   return (
@@ -305,6 +307,8 @@ export default function App() {
                 <a
                   key={app.id}
                   href={app.href}
+                  target="_blank"
+                  rel="noopener"
                   className={styles.reciente}
                   style={{ '--acento': app.acento }}
                   onClick={() => guardarReciente(app.id)}
