@@ -99,7 +99,7 @@ export const APPS = [
     slug: 'companion',
     salud: '/companion/health',
     acento: '#6b3fa0',
-    nombre: 'AED Companion',
+    nombre: 'Companion',
     area: 'Productividad',
     descripcion: 'Actas de las reuniones de Teams con decisiones y tareas, generadas con IA.',
     icono: NotebookPen,
