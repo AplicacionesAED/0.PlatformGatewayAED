@@ -9,7 +9,7 @@
 services:
   hrms:
     build:
-      context: ../3. SISTEMA DE GESTIÓN DE RECURSOS HUMANOS
+      context: ../Recursos Humanos
       dockerfile: Dockerfile
       args:
         # Build-args, se incrustan en el bundle del frontend en tiempo de
@@ -39,7 +39,7 @@ services:
 
   cartera:
     build:
-      context: ../2. CARTERA
+      context: ../Cartera
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: /cartera/api
