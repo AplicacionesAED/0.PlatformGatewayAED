@@ -48,6 +48,7 @@ export const APPS = [
     icono: Users,
     estado: 'disponible',
     href: '/hrsm/',
+    salud: '/hrsm/api/health',
   },
   {
     id: 'bases',
